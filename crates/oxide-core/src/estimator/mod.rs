@@ -293,8 +293,11 @@ impl Estimator {
         self.hdg_latched
     }
 
-    /// The run-time shift of the declination, rad (sum of the corrections of
-    /// this flight).
+    /// The run-time shift of the declination, rad. At each heading
+    /// correction it grows by the yaw step minus the heading innovation of
+    /// the newest magnetometer reading (the yaw step alone if that reading is
+    /// older than the freshness limit), so it is not the sum of the yaw
+    /// steps; it is zero until the first correction and at disarm.
     pub fn declination_shift(&self) -> f32 {
         self.decl_shift
     }
@@ -2084,24 +2087,54 @@ mod tests {
 
     #[test]
     fn the_declination_shift_keeps_the_magnetometer_innovation_near_zero() {
-        let rig = wrong_rig(1.0, 3.0);
-        let (mut rig, dpsi, _) = until_first_correction(rig, 14.0);
+        let mut rig = wrong_rig(1.0, 3.0);
+        // The rig's field is constant: right after the correction the
+        // heading the field gives with the new declination is the corrected
+        // yaw if and only if the shift is the yaw step minus the innovation
+        // of the newest reading (R7). The test cannot see that reading (the
+        // fix and the reading are fused in the same update), so it reads
+        // the state a millisecond later, and the innovation kept in the
+        // tick before; the exact relation on a given reading is in
+        // `the_shift_is_the_yaw_step_minus_the_kept_innovation_both_signs`.
+        let mut found = None;
+        while rig.now().as_secs_f64() < 14.0 {
+            let next = rig.now().as_secs_f64() + 0.001;
+            let before = rig.est.mag_innov;
+            fly_path(&mut rig, 3.0, next);
+            if let Some(d) = rig.est.take_heading_corrected() {
+                found = Some((d, before));
+                break;
+            }
+        }
+        let (dpsi, before) = found.expect("a correction");
         let innovation = |rig: &Rig| {
             let e = rig.est.ekf().unwrap();
             wrap_pi(e.mag_heading(rig.mag_field).unwrap() - e.x.q.yaw())
         };
         assert!(
-            innovation(&rig).abs() < 0.1,
+            innovation(&rig).abs() < 1e-3,
             "innovation {}",
             innovation(&rig)
         );
-        // The shift is the yaw step minus the innovation of the newest
-        // reading (R7): here the GPS had dragged the filter's yaw 0.02 rad
-        // from the magnetometer's (dpsi -0.7365, shift -0.7162 before the
-        // rule, the shift was the yaw step -0.7365).
+        // The shift is not the yaw step: the GPS had dragged the filter's
+        // yaw about 0.02 rad from the magnetometer's (the yaw step is
+        // -0.7365 and the shift -0.7162; before the rule the shift was the
+        // yaw step). The innovation kept before the tick (a reading at most
+        // 20 ms older) says the same to its own change in that time.
         let shift = rig.est.declination_shift();
-        assert!((shift - dpsi).abs() < 0.1, "shift {shift}, yaw step {dpsi}");
-        assert!((rig.est.ekf().unwrap().declination() - (1.0 + shift)).abs() < 1e-5);
+        let nu_before = before.expect("a reading was kept").1;
+        assert!(
+            (shift - dpsi).abs() > 0.01,
+            "shift {shift}, yaw step {dpsi}"
+        );
+        assert!(
+            (shift - wrap_pi(dpsi - nu_before)).abs() < 1e-3,
+            "shift {shift}, yaw step {dpsi}, kept innovation {nu_before}"
+        );
+        assert!(
+            wrap_pi(rig.est.ekf().unwrap().declination() - (1.0 + shift)).abs() < 1e-5,
+            "the declination is the parameter plus the shift"
+        );
         assert_eq!(
             rig.est.heading_guard().shift_rad,
             rig.est.declination_shift()
