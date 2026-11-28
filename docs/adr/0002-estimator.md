@@ -69,7 +69,7 @@ M1b replaces the simulator's ground-truth state with an estimate made from noisy
 
 In short:
 
-- It corrects a wrong heading that no rule saw before, at 0.8 rad and more, and it never touched a healthy flight.
+- It corrects a wrong heading that no rule saw before: 745 of the 748 wrong-declination flights at 0.8 rad and more (3 at 0.8 to 0.85 rad are missed). It did not act in any of 2,400 healthy flights.
 - Four of the conditions fixed before the measurements **failed** on the fresh set ((a), (b), (c), (c2)), and two of them also on the fixed set ((b), (c2)). The first form fails them too.
 - A fifth, no containment, **failed** on the file that was to join the standard set: in the plain fault itself one run in 200 ends in a forced landing.
 - What the magnetometer reads at the moment of a correction is learned for the rest of the flight; one flight went 2,035 m and was still armed.
@@ -164,8 +164,8 @@ In these five sets no flight is worse as proposed than with the first form by mo
 |---|---|---|
 | velocity jumps (5,760 starts) | zero corrections: holds | — |
 | wrong time stamp, healthy flights (1,056) | zero corrections: holds | — |
-| velocity noise the receiver does not report (2,112 starts) | 4 false corrections, 0.189 % (fixed limit 0.3 %: holds) | 35.3 → **78.2 m** |
-| the same noise with `s_acc` reported | 4 false corrections (fixed limit zero: **FAILS**) | |
+| GPS velocity noise, no `s_acc` reported (2,112 starts) | 4 false corrections, 0.189 % (fixed limit 0.3 %: holds) | 35.3 → **78.2 m** |
+| the same noise with `s_acc` reported (2,112 starts) | 4 false corrections (fixed limit zero: **FAILS**) | |
 | time stamp 0.10 / 0.15 s late, wrong heading (20 flights each) | | 77.1 → 62.2 m / 101.0 → **237.7 m** (containments 1 → 2) |
 | noise with a wrong declination (250) | the right correction delayed | 421.7 → 395.1 m (129 beyond 15 m in both) |
 | an outage just before the correction (120) | the correction delayed | 148.9 → 145.3 m (31 beyond 15 m in both) |
@@ -215,10 +215,12 @@ At each false correction the heading had been right (angles 1.4 to 3.0 rad), and
   | ended later, then a long hover (60) | 13 / 24 / 30 | 0 / 0 / 0 | 63.9 / 37.9 / 8.2 m |
   | nine sets together (2,390) | 384 / 275 / 232 | 75 / 26 / 9 | 4,005.3 / 2,035.5 / 83.3 m |
 
+  Two of the nine sets are not shown: the fixed wrong-declination set (28 bad in all three forms) and seven long flights (7 / 0 / 0 bad).
+
   It is far better where the magnetometer misbehaves after a correction. It corrects all 400 flights of `wrong-heading-offboard` exactly once, none contained, within 8.2 m. With no magnetometer holding the fit's over-read in place, GPS velocity brings the heading to the truth: 10 s after the correction the median error is 0.028 rad against 0.150. T1, T2 and T5 hold. **It fails T4**: in a hover after a correction the heading drifts. In the long hovers 15 flights are bad with it and not as proposed (a rotation that never ends: 10 of 10 end armed 0.53 to 0.94 rad wrong; the 1.0 rad ramp in the climb: 5 of 5 contained); in the climb set it has 55 bad against 30. The reason: the disturbance had already dragged the filter's z gyro bias (to -0.058 rad/s in a flight read), and with the magnetometer retired nothing teaches it back, so the heading drifts about 0.06 rad/s. Two treatments of the bias were tried the same evening and each broke another class. Its count covers nine of the checker's sets only; the other 2,071 flights were still flying when the ruling (R8) was made. It is stage 2's first item, as a design task with these tables. This is what was measured, not a promise of what stage 2 will reach.
 - **A separate tilt reference for the fit.** It corrected 48 of 54 healthy orbits: a healthy vehicle in a sustained turn was "corrected" and then contained. Built behind a switch and taken out (ruling R6). This is why the healthy set holds sustained turns, and why the test `a_healthy_sustained_turn_is_left_alone` exists.
 - **A second, smaller step after the correction.** It read its angle in the second after the correction while the filter was still settling, and overshot. Guidance re-bases the yaw set-point at every estimator reset, so the vehicle kept the nose where the overshoot left it. In `rc-loss-position` F405 run 510 at 1.0 rad it went 7.84 m against 3.13 m, and 6 of 45 Position-mode flights with the step went more than 1 m further out, up to 4.7 m. Taken out (R6).
-- **`EKF_HDG_K` 1.5 or `EKF_HDG_T` 0.6 as defaults.** Both correct more of the knife-edge band (Open decisions), and both raise the false corrections under GPS velocity noise: 12 and 8 starts of 2,112 against 4. With K 1.5 one start is contained in each form, in different flights: 98.1 m away with the first form, 66.9 m away as proposed. With either, healthy flights are untouched (280 flights with K 1.5, 600 with T 0.6).
+- **`EKF_HDG_K` 1.5 or `EKF_HDG_T` 0.6 as defaults.** Both do better in the knife-edge band (Open decisions), and both raise the false corrections under GPS velocity noise: 12 and 8 starts of 2,112 against 4. With K 1.5 one start is contained in each form, in different flights: 98.1 m away with the first form, 66.9 m away as proposed. With either, healthy flights are untouched (280 flights with K 1.5, 600 with T 0.6).
 
 ### Open decisions (the owner's)
 
