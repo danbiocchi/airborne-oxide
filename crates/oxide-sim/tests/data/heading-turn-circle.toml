@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name = "heading-turn-circle"
-about = "Heading guard test data: a 15 m circle at 8 m/s for 70 s with the nose along the path, sustained horizontal acceleration on a healthy heading that the guard must leave alone."
+about = "Heading guard test data: a 12 m circle at 8 m/s for 70 s with the nose along the path, sustained horizontal acceleration on a healthy heading that the guard must leave alone."
 airframe = "quad-x-5in"
 duration_s = 80.0
 

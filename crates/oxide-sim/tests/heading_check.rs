@@ -302,23 +302,35 @@ fn an_uncorrected_flight_with_a_declination_is_the_flight_before_the_guard() {
 
 /// A healthy vehicle in a sustained turn is left alone. The tilt reference
 /// that an earlier build tried made a healthy orbit "wrong" (a correction of
-/// -1.1 rad on a right heading), and no whole-flight test flew a turn. Two
-/// files in `tests/data/`: an orbit of 20 m radius at 6 m/s and a circle of
-/// 15 m at 8 m/s, the nose along the path in both, flown on run 600 on both
-/// profiles. Expected: no `HeadingCorrected`, no `HeadingContained`, no
-/// correction counted at the end, and the check's statistic
+/// -1.1 rad on a right heading), and no whole-flight test flew a turn. Three
+/// files in `tests/data/`: an orbit of 20 m radius at 6 m/s, a circle of
+/// 12 m radius at 8 m/s, and the orbit again in a gusty wind of 5 to 8 m/s,
+/// the nose along the path in all three, flown on run 600 on both profiles.
+/// Expected: no `HeadingCorrected`, no `HeadingContained`, no correction
+/// counted at the end, and the check's statistic
 /// `(|eps| - EKF_HDG_THR) / sigma` at the fixes where its gates are open
 /// (the interval used, `Sa` at its minimum, `kappa` and `rho` in their
-/// ranges) stays below 1 (the rule speaks at 2, held for one second).
-/// Measured on these flights: the largest such statistic is -0.35 (orbit -0.349 and -0.348, circle -0.360 and -0.391 on F405 and H743: 368 and 367 of 384 fixes open), far below 1.
+/// ranges) stays below 0.5 (the rule speaks at 2, held for one second).
+/// Measured on these flights, the largest such statistic (F405, H743; fixes
+/// open of 384): orbit -0.350, -0.348 (368 open); circle -0.360, -0.391
+/// (367); orbit in wind -0.536, -0.554 (367). So the head reads -0.35 on the
+/// calm files and -0.54 in the wind, and the limit of 0.5 is about 1 above
+/// the largest.
 /// The fit's input is the filter's own attitude: turn it by the yaw alone
 /// (roll and pitch taken as zero) and a banked turn is read as a rotation
-/// of the heading, which this test sees.
+/// of the heading (this test sees it); give the fit half of the roll and
+/// pitch and the orbit reads 0.99 (F405) against the old limit of 1, and
+/// the checker flew such a fit in gusty orbits and found 7 of 10 corrected
+/// on a right heading: the limit of 0.5 and the wind file are for that.
 #[test]
 fn a_healthy_sustained_turn_is_left_alone() {
     use oxide_core::estimator::heading_check::{KAPPA_MAX, KAPPA_MIN, RES_MAX, SA_MIN};
     use oxide_core::io::EventKind;
-    for name in ["heading-turn-orbit", "heading-turn-circle"] {
+    for name in [
+        "heading-turn-orbit",
+        "heading-turn-circle",
+        "heading-turn-orbit-wind",
+    ] {
         let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/data/{name}.toml"));
         let file = scenario_file::load_path(&path).expect("the file loads");
         for profile in [F405_LEAN, H743_FULL] {
@@ -364,7 +376,7 @@ fn a_healthy_sustained_turn_is_left_alone() {
                 "{name} {}: only {open} fixes open",
                 profile.name
             );
-            assert!(worst < 1.0, "{name} {}: statistic {worst}", profile.name);
+            assert!(worst < 0.5, "{name} {}: statistic {worst}", profile.name);
         }
     }
 }
