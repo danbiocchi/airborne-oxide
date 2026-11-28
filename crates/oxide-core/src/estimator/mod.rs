@@ -1813,6 +1813,51 @@ mod tests {
         }
     }
 
+    /// Snaps the filter to GPS in the air (armed) and makes the receiver
+    /// disagree again. With `report_before_disarm` the repeat is pending
+    /// when the disarm comes, and the result is whether it survived it;
+    /// otherwise the vehicle is disarmed and armed again before the
+    /// rejection, and the result is whether a repeat was reported in the
+    /// new flight.
+    fn snap_disarm_reject(report_before_disarm: bool) -> bool {
+        let mut rig = Rig::new(&EkfParams::default());
+        rig.run_until(4.0);
+        rig.est.set_armed(true);
+        rig.est.set_airborne(true);
+        rig.gps_vel = Vec3::new(5.0, 0.0, 0.0);
+        let resets = rig.est.status().resets;
+        while rig.est.status().resets == resets && rig.now().as_secs_f64() < 20.0 {
+            rig.tick();
+        }
+        assert_eq!(rig.est.status().resets, resets + 1, "the snap");
+        rig.gps_vel = Vec3::new(-6.0, 0.0, 0.0);
+        if report_before_disarm {
+            // The repeat is pending, not yet taken, when the disarm comes.
+            let until = rig.now().as_secs_f64() + 0.8;
+            while rig.now().as_secs_f64() < until && !rig.est.pending_snap_repeat {
+                rig.tick();
+            }
+            assert!(rig.est.pending_snap_repeat, "the repeat is pending");
+            rig.est.set_armed(false);
+            return rig.est.take_gps_snap_repeated();
+        }
+        // Disarm and arm again at once: the next flight starts with no snap.
+        rig.est.set_armed(false);
+        rig.est.set_armed(true);
+        rig.est.set_airborne(true);
+        let until = rig.now().as_secs_f64() + 0.8;
+        rig.run_until(until);
+        rig.est.take_gps_snap_repeated()
+    }
+
+    #[test]
+    fn disarm_clears_the_snap_and_reject_state() {
+        // A snap of the last flight is not a snap of this one.
+        assert!(!snap_disarm_reject(false), "snap_at is cleared");
+        // A repeat not yet taken is not carried into the next flight.
+        assert!(!snap_disarm_reject(true), "pending_snap_repeat is cleared");
+    }
+
     // ---- the heading check, wired into the filter -------------------------
 
     /// Moves the rig along a horizontal velocity path from `t0` (s): north
