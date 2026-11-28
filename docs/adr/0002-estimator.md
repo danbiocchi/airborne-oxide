@@ -71,7 +71,7 @@ In short:
 
 - It corrects a wrong heading that no rule saw before: 745 of the 748 wrong-declination flights at 0.8 rad and more (3 at 0.8 to 0.85 rad are missed). It did not act in any of 2,400 healthy flights.
 - Four of the conditions fixed before the measurements **failed** on the fresh set ((a), (b), (c), (c2)), and two of them also on the fixed set ((b), (c2)). The first form fails them too.
-- It is not silent on every healthy vehicle: under GPS velocity noise the receiver does not report it made 4 false corrections of a right heading in 2,112 noisy starts (0.189 %), up to 78.2 m out (known limit 5).
+- It is not silent on every healthy vehicle: under GPS velocity noise the receiver does not report it made 4 false corrections of a right heading in 2,112 noisy starts (0.189 %), up to 78.2 m out (known limit 5). With the noise reported by the receiver it made 4 as well, and the condition fixed for that case, zero, **failed**.
 - A fifth, no containment, **failed** on the file that was to join the standard set: in the plain fault itself one run in 200 ends in a forced landing.
 - The condition fixed for a magnetic disturbance of 0.5 rad **failed** in 104 of 360 flights, in both forms. The condition fixed for 1.0 and 1.5 rad held in the 720 flights it was fixed for, and **fails** when the disturbance comes during the take-off climb: 15 of 80 flights for the first form, 4 of 80 as proposed.
 - Only one GPS rate was flown, 5 fixes a second. At 10 a second the check may never speak, and faster than that it never does (known limit 10).
