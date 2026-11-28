@@ -1370,12 +1370,38 @@ pub const FAULT_KIND_NAMES: [&str; 14] = [
     "gps-time-offset",
 ];
 
+/// Refuses a field that belongs to another kind of fault (`own` is the
+/// kind's own fields).
+fn refuse_foreign_fields(key: &str, f: &RawFault, own: &[&str]) -> Result<()> {
+    let given = [
+        ("rotor", f.rotor.is_some(), "a motor-loss"),
+        ("scale", f.scale.is_some(), "a motor-loss"),
+        ("angle_rad", f.angle_rad.is_some(), "a mag-rotate"),
+        ("ramp_s", f.ramp_s.is_some(), "a mag-rotate"),
+        ("north_mps", f.north_mps.is_some(), "a gps-vel-offset"),
+        ("east_mps", f.east_mps.is_some(), "a gps-vel-offset"),
+        ("sigma_mps", f.sigma_mps.is_some(), "a gps-vel-noise"),
+        ("s_acc_mps", f.s_acc_mps.is_some(), "a gps-vel-noise"),
+        ("offset_s", f.offset_s.is_some(), "a gps-time-offset"),
+    ];
+    for (name, set, whose) in given {
+        if set && !own.contains(&name) {
+            return Err(ScenarioError::new(
+                format!("{key}.{name}"),
+                format!("only {whose} has the field {name}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn convert_faults(raw: &[RawFault], links: &LinkConfig) -> Result<Vec<Fault>> {
     let mut out = Vec::with_capacity(raw.len());
     for (i, f) in raw.iter().enumerate() {
         let key = format!("fault[{i}]");
         let kind = match f.kind.as_str() {
             "motor-loss" => {
+                refuse_foreign_fields(&key, f, &["rotor", "scale"])?;
                 let rotor = f.rotor.ok_or_else(|| {
                     ScenarioError::new(format!("{key}.rotor"), "a motor-loss needs a rotor")
                 })?;
@@ -1392,25 +1418,7 @@ fn convert_faults(raw: &[RawFault], links: &LinkConfig) -> Result<Vec<Fault>> {
                     "gps-vel-noise" => &["sigma_mps", "s_acc_mps"],
                     _ => &[],
                 };
-                let given = [
-                    ("rotor", f.rotor.is_some(), "a motor-loss"),
-                    ("scale", f.scale.is_some(), "a motor-loss"),
-                    ("angle_rad", f.angle_rad.is_some(), "a mag-rotate"),
-                    ("ramp_s", f.ramp_s.is_some(), "a mag-rotate"),
-                    ("north_mps", f.north_mps.is_some(), "a gps-vel-offset"),
-                    ("east_mps", f.east_mps.is_some(), "a gps-vel-offset"),
-                    ("sigma_mps", f.sigma_mps.is_some(), "a gps-vel-noise"),
-                    ("s_acc_mps", f.s_acc_mps.is_some(), "a gps-vel-noise"),
-                    ("offset_s", f.offset_s.is_some(), "a gps-time-offset"),
-                ];
-                for (name, set, whose) in given {
-                    if set && !own.contains(&name) {
-                        return Err(ScenarioError::new(
-                            format!("{key}.{name}"),
-                            format!("only {whose} has the field {name}"),
-                        ));
-                    }
-                }
+                refuse_foreign_fields(&key, f, own)?;
                 let need = |name: &str, v: Option<f64>| -> Result<f64> {
                     let v = v.ok_or_else(|| {
                         ScenarioError::new(

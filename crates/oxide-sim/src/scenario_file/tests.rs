@@ -874,6 +874,15 @@ fn the_gps_time_offset_loads_and_is_refused_naming_the_field() {
         key("kind = \"gps-time-offset\"\noffset_s = 0.1\nsigma_mps = 1.0\n"),
         "fault[0].sigma_mps"
     );
+    // A motor-loss refuses the fields of the other kinds too, naming the key.
+    assert_eq!(
+        key("kind = \"motor-loss\"\nrotor = 0\nscale = 0.5\nramp_s = 2.0\n"),
+        "fault[0].ramp_s"
+    );
+    assert_eq!(
+        key("kind = \"motor-loss\"\nrotor = 0\nscale = 0.5\noffset_s = 0.1\n"),
+        "fault[0].offset_s"
+    );
     // The error texts read right: an article for no field name.
     let e = refused(&fault("kind = \"mag-rotate\"\n"));
     assert!(e.reason.contains("needs the field angle_rad"), "{e}");
