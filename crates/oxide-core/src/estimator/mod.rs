@@ -2287,13 +2287,23 @@ mod tests {
         assert_eq!(rig.est.declination_shift(), decl, "the filter's shift");
         // The reading's innovation against the filter is zero now.
         assert!(rig.est.mag_innov.is_none_or(|(_, nu)| nu == 0.0));
-        (step, rig.est.declination_shift(), rig.est.hdg_corrections.into())
+        (
+            step,
+            rig.est.declination_shift(),
+            rig.est.hdg_corrections.into(),
+        )
     }
 
     #[test]
     fn the_shift_is_the_yaw_step_minus_the_kept_innovation_both_signs() {
         let at = |us: u64| Micros(us);
-        for (nu, eps) in [(0.0, 1.0), (0.4, 1.0), (-0.4, 1.0), (0.4, -1.2), (-0.7, -0.5)] {
+        for (nu, eps) in [
+            (0.0, 1.0),
+            (0.4, 1.0),
+            (-0.4, 1.0),
+            (0.4, -1.2),
+            (-0.7, -0.5),
+        ] {
             let (step, shift, n) = correct_with(Some((at(2_990_000), nu)), eps);
             assert_eq!(n, 1.0);
             assert!((step + eps).abs() < 1e-3, "the yaw step is -eps: {step}");
@@ -2373,7 +2383,12 @@ mod tests {
         rig.run_until(5.0);
         let q = Quat::from_euler(0.0, 0.0, 0.25);
         rig.mag_field = q.inverse_rotate(MAG);
-        let want = rig.est.ekf().unwrap().heading_innovation(rig.mag_field).unwrap();
+        let want = rig
+            .est
+            .ekf()
+            .unwrap()
+            .heading_innovation(rig.mag_field)
+            .unwrap();
         assert!((want - 0.25).abs() < 0.02, "{want}");
         let rejected = rig.est.status().rejected;
         while rig.est.mag_innov.unwrap().0 < Micros(5_000_000) {
@@ -2410,7 +2425,10 @@ mod tests {
         assert!(rig.est.mag_innov.is_some());
         rig.est.set_armed(false);
         assert!(rig.est.mag_innov.is_none());
-        assert!(rig.est.ekf().is_some(), "an untouched filter is not dropped");
+        assert!(
+            rig.est.ekf().is_some(),
+            "an untouched filter is not dropped"
+        );
     }
 
     #[test]
@@ -2445,7 +2463,10 @@ mod tests {
         assert!((rig.est.declination_shift() - sum).abs() < 1e-5);
         let d = rig.est.ekf().unwrap().declination();
         assert!(wrap_pi(d - (1.0 + sum)).abs() < 1e-5, "declination {d}");
-        assert_eq!(rig.est.heading_guard().shift_rad, rig.est.declination_shift());
+        assert_eq!(
+            rig.est.heading_guard().shift_rad,
+            rig.est.declination_shift()
+        );
         // A new filter (an IMU stall) reads the parameter and the sum, and
         // forgets the kept reading.
         rig.imu_on = false;

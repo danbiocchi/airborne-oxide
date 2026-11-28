@@ -368,3 +368,109 @@ fn a_healthy_sustained_turn_is_left_alone() {
         }
     }
 }
+
+/// A magnetic disturbance that drags the filter's yaw and then ends (the
+/// class of ruling R7). `tests/data/heading-disturbance-ends.toml` is
+/// `rc-loss-position` with the fault `mag-rotate` of 0.6 rad from 10 s to
+/// 25 s (ramped over 2 s): the filter's yaw follows the field part of the
+/// way, the field returns, the yaw does not follow it back, the check speaks
+/// (rightly) and the correction turns the yaw to the truth. The
+/// magnetometer is right again by then, so a declination shifted by the
+/// yaw step alone (as the guard was first built) makes it wrong by the whole
+/// angle and it pulls the heading back out: the vehicle left by 160 to
+/// 270 m and was still leaving at the end of the file. The rule of R7
+/// re-references the magnetometer to the corrected heading (shift =
+/// yaw step minus the innovation of the newest reading).
+///
+/// Flown on runs 601 and 608 on both profiles (every run 600 to 609 is
+/// corrected once at 31.6 to 32.0 s and, with the shift equal to the yaw
+/// step, ended 165 to 274 m from the plain flight and still armed). Their
+/// plain flight is the same file without the `mag-rotate` fault (same name,
+/// so the same wind and noise). Measured with the rule: exactly one
+/// correction (at about 32 s), no containment, down and disarmed 1.1 to
+/// 1.5 m from home (1.47, 1.13, 1.46, 1.14 m), the largest horizontal
+/// distance from the plain flight 3.76, 4.15, 3.75 and 4.07 m (limit 9, a
+/// little over twice the largest), the declination shift just before
+/// landing -0.025, -0.098, -0.030 and -0.097 rad (limit 0.3; the shift is
+/// about the disagreement of the filter's yaw and the field, not the yaw
+/// step of 0.8 rad). With the shift equal to the yaw step the same flights
+/// end 165 to 274 m away, armed.
+#[test]
+fn a_disturbance_that_ends_is_corrected_once_and_the_heading_stays() {
+    use oxide_core::io::EventKind;
+    use oxide_sim::faults::FaultKind;
+    use oxide_sim::scenario_file::Checker;
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/heading-disturbance-ends.toml");
+    let file = scenario_file::load_path(&path).expect("the file loads");
+    assert!(
+        file.faults
+            .iter()
+            .any(|f| matches!(f.kind, FaultKind::MagRotate { .. }))
+    );
+    let mut plain = file.clone();
+    plain
+        .faults
+        .retain(|f| !matches!(f.kind, FaultKind::MagRotate { .. }));
+    assert_eq!(plain.faults.len() + 1, file.faults.len());
+    for profile in [F405_LEAN, H743_FULL] {
+        for run in [601, 608] {
+            let what = format!("{} run {run}", profile.name);
+            // The plain flight's horizontal track.
+            let mut sim = plain.build_with_params(profile, run, &[]).expect("builds");
+            let mut track = Vec::new();
+            loop {
+                let r = sim.step();
+                if r.t >= plain.end() {
+                    break;
+                }
+                track.push((r.position.x, r.position.y));
+            }
+            // The flight with the disturbance.
+            let mut sim = file.build_with_params(profile, run, &[]).expect("builds");
+            let mut checker = Checker::new(&file);
+            let (mut worst, mut i) = (0.0_f64, 0);
+            let (mut corrected, mut contained) = (0_u32, 0_u32);
+            let (mut shift_before_landing, mut last) = (0.0_f32, None);
+            loop {
+                let r = sim.step();
+                if r.t >= file.end() {
+                    break;
+                }
+                checker.add(&r);
+                for e in r.core.as_ref().expect("core part").events.iter() {
+                    match e.kind {
+                        EventKind::HeadingCorrected { .. } => corrected += 1,
+                        EventKind::HeadingContained => contained += 1,
+                        _ => {}
+                    }
+                }
+                if let Some(&(x, y)) = track.get(i) {
+                    worst = worst.max((r.position.x - x).hypot(r.position.y - y));
+                }
+                i += 1;
+                if r.armed {
+                    shift_before_landing = sim.core().telemetry().heading_guard.shift_rad;
+                }
+                last = Some(r);
+            }
+            let last = last.expect("a flight");
+            let verdict = checker.finish();
+            let home = last.position.x.hypot(last.position.y);
+            eprintln!(
+                "{what}: corrections {corrected}, largest distance from the plain flight {worst:.2} m, home {home:.2} m, shift before landing {shift_before_landing:.3} rad"
+            );
+            assert_eq!(corrected, 1, "{what}: corrections");
+            assert_eq!(contained, 0, "{what}: containment");
+            assert!(!sim.core().estimator().heading_contained(), "{what}");
+            assert!(verdict.passed(), "{what}: {:?}", verdict.first_problem());
+            assert!(!last.armed, "{what}: still armed at the end");
+            assert!(home < 2.0, "{what}: {home} m from home");
+            assert!(worst < 9.0, "{what}: {worst} m from the plain flight");
+            assert!(
+                shift_before_landing.abs() < 0.3,
+                "{what}: shift {shift_before_landing}"
+            );
+        }
+    }
+}
