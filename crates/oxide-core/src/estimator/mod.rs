@@ -2900,4 +2900,40 @@ mod tests {
         let f = rig.est.heading_fit();
         assert!(f.sa < 0.5, "{f:?}");
     }
+
+    /// With a short alignment the first fix after the drop is less than the
+    /// gap rule's 1 s after the last one before it, so only the restart in
+    /// `drop_to_unaligned` keeps the old filter's sums out of the new one.
+    #[test]
+    fn the_filter_drop_restarts_the_heading_check_even_when_the_gap_is_short() {
+        let mut rig = Rig::new(&EkfParams {
+            align_time_us: 50_000,
+            ..EkfParams::default()
+        });
+        rig.run_until(3.0);
+        rig.est.set_airborne(true);
+        fly_path(&mut rig, 3.0, 8.0);
+        let before = rig.est.heading_fit();
+        assert!(before.sa > 1.0, "{before:?}");
+        rig.imu_on = false;
+        let t = rig.now().as_secs_f64();
+        fly_path(&mut rig, 3.0, t + 0.3);
+        assert!(rig.est.ekf().is_none());
+        rig.imu_on = true;
+        rig.accel = Vec3::new(0.0, 0.0, -GRAVITY);
+        rig.gps_vel = Vec3::zero();
+        // The first fix judged by the new filter.
+        let seq = rig.est.heading_fit().seq;
+        while rig.est.heading_fit().seq == seq {
+            assert!(rig.now().as_secs_f64() < t + 4.0, "no fix judged");
+            rig.tick();
+        }
+        let first = rig.est.heading_fit();
+        let gap_us = first.t_us - before.t_us;
+        assert!(gap_us < 1_000_000, "the gap rule would act: {gap_us} us");
+        assert!(!first.used && first.sa == 0.0, "{first:?}");
+        rig.run_until(t + 4.0);
+        let f = rig.est.heading_fit();
+        assert!(f.sa < 0.5, "{f:?}");
+    }
 }
