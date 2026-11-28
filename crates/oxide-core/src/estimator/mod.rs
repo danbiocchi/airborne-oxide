@@ -2644,6 +2644,7 @@ mod tests {
         let resets = rig.est.status().resets;
         let t_accept = rig.est.gps.last_accept;
         let pos_accept = rig.est.gps.pos_accept;
+        let seq_at_latch = rig.est.heading_fit().seq;
         let until = rig.now().as_secs_f64() + 6.0;
         fly_path(&mut rig, 3.0, until);
         assert!(rig.est.heading_ok);
@@ -2653,8 +2654,10 @@ mod tests {
         assert_eq!(rig.est.gps.last_accept, t_accept);
         assert_eq!(rig.est.gps.pos_accept, pos_accept);
         assert!(!rig.est.status().gps_aiding);
-        // Still judged, for the log.
-        assert!(rig.est.heading_fit().seq > 0);
+        // Still judged, for the log: the fit's sequence number goes on
+        // (6 s at one fix in 0.2 s).
+        let seq = rig.est.heading_fit().seq;
+        assert!(seq >= seq_at_latch + 20, "seq {seq} at the latch {seq_at_latch}");
         // And no second event, however many verdict fixes follow.
         assert!(!rig.est.take_heading_contained());
     }
