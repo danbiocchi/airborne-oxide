@@ -299,3 +299,68 @@ fn an_uncorrected_flight_with_a_declination_is_the_flight_before_the_guard() {
         );
     }
 }
+
+/// A healthy vehicle in a sustained turn is left alone. The tilt reference
+/// that an earlier build tried made a healthy orbit "wrong" (a correction of
+/// -1.1 rad on a right heading), and no whole-flight test flew a turn. Two
+/// files in `tests/data/`: an orbit of 20 m radius at 6 m/s and a circle of
+/// 15 m at 8 m/s, the nose along the path in both, flown on run 600 on both
+/// profiles. Expected: no `HeadingCorrected`, no `HeadingContained`, no
+/// correction counted at the end, and the check's statistic
+/// `(|eps| - EKF_HDG_THR) / sigma` at the fixes where its gates are open
+/// (the interval used, `Sa` at its minimum, `kappa` and `rho` in their
+/// ranges) stays below 1 (the rule speaks at 2, held for one second).
+/// Measured on these flights: the largest such statistic is -0.35 (orbit -0.349 and -0.348, circle -0.360 and -0.391 on F405 and H743: 368 and 367 of 384 fixes open), far below 1.
+/// The fit's input is the filter's own attitude: turn it by the yaw alone
+/// (roll and pitch taken as zero) and a banked turn is read as a rotation
+/// of the heading, which this test sees.
+#[test]
+fn a_healthy_sustained_turn_is_left_alone() {
+    use oxide_core::estimator::heading_check::{KAPPA_MAX, KAPPA_MIN, RES_MAX, SA_MIN};
+    use oxide_core::io::EventKind;
+    for name in ["heading-turn-orbit", "heading-turn-circle"] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/data/{name}.toml"));
+        let file = scenario_file::load_path(&path).expect("the file loads");
+        for profile in [F405_LEAN, H743_FULL] {
+            let mut sim = file.build_with_params(profile, 600, &[]).expect("builds");
+            let end = file.end();
+            let (mut seen, mut open, mut worst) = (0_u32, 0_u32, f32::MIN);
+            let mut heading_events = 0_u32;
+            loop {
+                let r = sim.step();
+                if r.t >= end {
+                    break;
+                }
+                for e in r.core.as_ref().expect("core part").events.iter() {
+                    heading_events += u32::from(matches!(
+                        e.kind,
+                        EventKind::HeadingCorrected { .. } | EventKind::HeadingContained
+                    ));
+                }
+                let fit = sim.core().telemetry().heading_fit;
+                if fit.seq != seen {
+                    seen = fit.seq;
+                    let gates_open = fit.used
+                        && fit.sa >= SA_MIN
+                        && (KAPPA_MIN..=KAPPA_MAX).contains(&fit.kappa)
+                        && fit.rho <= RES_MAX;
+                    if gates_open {
+                        open += 1;
+                        worst = worst.max(fit.stat);
+                    }
+                }
+            }
+            let est = sim.core().estimator();
+            eprintln!(
+                "{name} {}: {seen} fixes, {open} with the gates open, largest statistic {worst}",
+                profile.name
+            );
+            assert_eq!(heading_events, 0, "{name} {}: heading events", profile.name);
+            assert_eq!(est.heading_corrections(), 0, "{name} {}", profile.name);
+            assert!(!est.heading_contained(), "{name} {}", profile.name);
+            assert_eq!(est.heading_verdicts(), 0, "{name} {}", profile.name);
+            assert!(open > 200, "{name} {}: only {open} fixes open", profile.name);
+            assert!(worst < 1.0, "{name} {}: statistic {worst}", profile.name);
+        }
+    }
+}
