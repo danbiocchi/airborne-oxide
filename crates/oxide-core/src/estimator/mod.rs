@@ -2390,10 +2390,15 @@ mod tests {
         rig.run_until(40.0);
         rig.est.mag_innov = Some((Micros(1), 0.7));
         rig.mag_on = true;
-        rig.run_until(41.0);
+        let resets = rig.est.status().resets;
+        while rig.est.mag_innov.unwrap().0 < Micros(40_000_000) {
+            rig.tick();
+            assert!(rig.now().as_secs_f64() < 41.0);
+        }
+        // The first reading processed is the reset's: look at once.
         let (t, nu) = rig.est.mag_innov.unwrap();
-        assert!(t.0 > 40_000_000 && nu.abs() < 0.05, "{t:?} {nu}");
-        assert!(rig.est.status().resets > 0);
+        assert!(t.0 >= 40_000_000 && nu == 0.0, "{t:?} {nu}");
+        assert!(rig.est.status().resets > resets);
     }
 
     #[test]
