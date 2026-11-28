@@ -359,7 +359,11 @@ fn a_healthy_sustained_turn_is_left_alone() {
             assert_eq!(est.heading_corrections(), 0, "{name} {}", profile.name);
             assert!(!est.heading_contained(), "{name} {}", profile.name);
             assert_eq!(est.heading_verdicts(), 0, "{name} {}", profile.name);
-            assert!(open > 200, "{name} {}: only {open} fixes open", profile.name);
+            assert!(
+                open > 200,
+                "{name} {}: only {open} fixes open",
+                profile.name
+            );
             assert!(worst < 1.0, "{name} {}: statistic {worst}", profile.name);
         }
     }
