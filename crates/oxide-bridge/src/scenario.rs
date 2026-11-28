@@ -215,7 +215,18 @@ pub fn translate(file: &ScenarioFile) -> Result<Translation, Untranslatable> {
             FaultKind::GpsVelOffset { .. } => "gps-vel-offset",
             FaultKind::GpsVelNoise { .. } => "gps-vel-noise",
             FaultKind::GpsTimeOffset { .. } => "gps-time-offset",
-            _ => continue,
+            // The other kinds are not sensor faults of our simulator. No
+            // wildcard: a new kind of fault must be placed here at compile time.
+            FaultKind::MotorLoss { .. }
+            | FaultKind::GpsLoss
+            | FaultKind::ImuLoss
+            | FaultKind::BaroLoss
+            | FaultKind::MagLoss
+            | FaultKind::RcLoss
+            | FaultKind::RcSilent
+            | FaultKind::GcsLoss
+            | FaultKind::BrainCrash
+            | FaultKind::BrainHang => continue,
         };
         return Err(Untranslatable::SensorFault { index, kind });
     }
