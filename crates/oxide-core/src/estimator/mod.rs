@@ -2796,7 +2796,7 @@ mod tests {
     }
 
     #[test]
-    fn disarm_clears_a_latch_and_a_new_flight_can_correct_again() {
+    fn disarm_clears_a_latch_and_a_new_flight_can_be_contained_again() {
         let params = EkfParams {
             mag_declination_rad: 1.0,
             hdg_max_corrections: 0,
@@ -2819,6 +2819,17 @@ mod tests {
         let t = rig.now().as_secs_f64();
         rig.run_until(t + 6.0);
         assert!(rig.est.validity().heading, "{:?}", rig.est.validity());
+        // A second flight, with the same wrong declination, is judged again
+        // and contained again: the latch and the budget did not carry over.
+        rig.est.set_armed(true);
+        rig.est.set_airborne(true);
+        let t2 = rig.now().as_secs_f64();
+        while rig.now().as_secs_f64() < t2 + 11.0 && !rig.est.heading_contained() {
+            let next = rig.now().as_secs_f64() + 0.001;
+            fly_path(&mut rig, t2, next);
+        }
+        assert!(rig.est.heading_contained(), "{:?}", rig.est.heading_fit());
+        assert!(rig.est.take_heading_contained(), "the second event");
     }
 
     #[test]

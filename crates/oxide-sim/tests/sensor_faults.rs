@@ -188,9 +188,9 @@ fn faults_that_have_not_begun_leave_the_flight_bit_for_bit_as_it_was() {
 }
 
 #[test]
-fn a_window_that_has_ended_leaves_what_came_before_it_as_it_was() {
-    // The flight up to the fault's start is the flight without it: compare
-    // the position hash of the first 9 s by flying a copy that ends there.
+fn faults_that_start_after_the_flight_ends_leave_it_as_it_was() {
+    // Every fault starts at 10 s and the flight is cut to 9 s, so no fault
+    // starts or ends inside the flown span: the flight is the plain one.
     let mut base = gust_hold();
     base.duration_s = 9.0;
     base.pilot.duration_s = 9.0;
