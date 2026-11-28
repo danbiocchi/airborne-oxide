@@ -45,6 +45,13 @@ const HDG_RESET_SIGMA_MIN_RAD: f32 = 0.1;
 /// a wrong heading makes, D1 section 9.4.
 const SNAP_REPEAT_US: u64 = 3_000_000;
 
+/// The newest magnetometer reading's innovation is used by a correction
+/// only if the reading was taken at most this long before the fix being
+/// judged: five periods of a 10 Hz magnetometer, the slowest common rate
+/// (the planner's figure, ruling R7). An older one says nothing about the
+/// field now.
+const MAG_INNOV_FRESH_US: u64 = 500_000;
+
 /// IMU delta ring capacity (also the output predictor's history depth).
 pub const IMU_BUFFER: usize = 64;
 /// GPS sample ring capacity.
@@ -158,11 +165,21 @@ pub struct Estimator {
     /// the yaw to the wrong magnetometer heading and call it good). Cleared
     /// at disarm.
     hdg_latched: bool,
-    /// Sum of the heading corrections of this flight, rad (wrapped): the run-time
-    /// shift of the declination. Held here, not only in the filter, because
+    /// Sum of the declination shifts of this flight's heading corrections,
+    /// rad (wrapped): the run-time shift of the declination. Each shift is
+    /// the correction's yaw step minus the innovation of the newest fresh
+    /// magnetometer reading (so it equals the yaw step only when the
+    /// filter's yaw agreed with the magnetometer), the angle the filter's
+    /// declination was shifted by. Held here, not only in the filter, because
     /// a new filter (`drop_to_unaligned`) reads the declination from the
     /// parameters again. `EKF_MAG_DECL` itself is never written.
     decl_shift: f32,
+    /// The newest magnetometer reading's heading innovation `nu` (rad) as
+    /// the filter formed it before fusing or refusing the reading, with the
+    /// reading's sample time; zero on the reset path (the yaw was set to
+    /// the reading's heading). A correction re-references the magnetometer
+    /// with it (`correct_heading`, step 4). Cleared with `decl_shift`.
+    mag_innov: Option<(Micros, f32)>,
     /// The supervisor's `armed` (a fall clears the per-flight state).
     armed: bool,
     /// The last correction not yet reported (rad), for the core's event.
@@ -223,6 +240,7 @@ impl Estimator {
             hdg_max: u8::try_from(p.hdg_max_corrections).unwrap_or(u8::MAX),
             hdg_latched: false,
             decl_shift: 0.0,
+            mag_innov: None,
             armed: false,
             pending_corrected: None,
             pending_contained: false,
@@ -254,6 +272,7 @@ impl Estimator {
         self.hdg_corrections = 0;
         self.hdg_latched = false;
         self.decl_shift = 0.0;
+        self.mag_innov = None;
         self.pending_corrected = None;
         self.pending_contained = false;
         self.snap_at = None;
@@ -521,6 +540,7 @@ impl Estimator {
         self.heading_ok = false;
         self.baro_accept = None;
         self.mag_accept = None;
+        self.mag_innov = None;
         self.last_imu_arrival = None;
         self.hdg.restart();
         self.resets = self.resets.saturating_add(1);
@@ -607,6 +627,7 @@ impl Estimator {
         let limit = <f32 as Real>::from_f64(GYRO_BIAS_LIMIT);
         ekf.x.bg = (w.dang * (1.0 / w.dt)).clamp_abs(Vec3::splat(limit));
         self.ekf = Some(ekf);
+        self.mag_innov = None;
         self.baro_ref = (w.baro_n > 0).then_some(w.baro_mean);
         self.output.reset(now, q0, Vec3::zero(), Vec3::zero());
         for d in self.imu_ring.iter() {
@@ -726,6 +747,8 @@ impl Estimator {
             if let Some(psi) = ekf.mag_heading(s.value.field_ut) {
                 let dpsi = ekf.reset_yaw(psi, self.params.init_yaw_sigma_rad);
                 self.output.rotate_yaw(dpsi);
+                // The yaw is the reading's heading now: its innovation is zero.
+                self.mag_innov = Some((s.t_sample, 0.0));
                 // The heading the check judged is gone.
                 self.hdg.restart();
                 self.heading_ok = true;
@@ -733,6 +756,12 @@ impl Estimator {
                 self.resets = self.resets.saturating_add(1);
             }
             return;
+        }
+        // Keep the innovation as it is now, before the fusion, whether the
+        // reading is accepted or refused (a refused one is the case that
+        // matters: the field the filter does not follow).
+        if let Some(nu) = ekf.heading_innovation(s.value.field_ut) {
+            self.mag_innov = Some((s.t_sample, nu));
         }
         let f = ekf.fuse_mag_heading(s.value.field_ut, self.params.yaw_noise_rad);
         if matches!(self.note(f), Fusion::Accepted { .. }) {
@@ -886,9 +915,20 @@ impl Estimator {
     ///    also counts the reset that guidance re-bases its held point and yaw
     ///    set-point on) so that GPS fusion resumes at once;
     /// 3. the tilt variances go back to their initial value;
-    /// 4. the declination of the heading model is shifted by the correction
-    ///    (and the shift kept here), so that the magnetometer goes on holding
-    ///    the corrected heading;
+    /// 4. the magnetometer is re-referenced to the corrected heading: the
+    ///    declination of the heading model is shifted by `dpsi - nu` (and
+    ///    the same angle kept here), where `dpsi` is the yaw step of 1 and
+    ///    `nu` the heading innovation of the newest magnetometer reading
+    ///    (the heading it implies minus the filter's yaw) as the filter
+    ///    formed it before the correction, so that the same reading's
+    ///    innovation is zero afterwards. The shift equals `dpsi` only when
+    ///    the filter's yaw agreed with the magnetometer before the
+    ///    correction (`nu` = 0). If the field had been wrong and has
+    ///    returned (a disturbance that dragged the yaw and ended) the shift
+    ///    is `dpsi - nu`, and the magnetometer does not pull the corrected
+    ///    heading back out. With no reading within
+    ///    [`MAG_INNOV_FRESH_US`] of the fix (none kept, not finite, or
+    ///    older) there is no `nu` to use and the shift is `dpsi`;
     /// 5. the fit restarts, the corrections are counted and the event is
     ///    queued.
     fn correct_heading(
@@ -905,8 +945,17 @@ impl Estimator {
         self.output.rotate_yaw(dpsi);
         self.reset_to_gps(ekf, s, sigma_p, sigma_v);
         ekf.reset_tilt_variance();
-        ekf.shift_declination(dpsi);
-        self.decl_shift = wrap_pi(self.decl_shift + dpsi);
+        let nu = match self.mag_innov {
+            Some((t, nu)) if nu.is_finite() && s.t_sample.since(t) <= MAG_INNOV_FRESH_US => nu,
+            _ => 0.0,
+        };
+        let shift = wrap_pi(dpsi - nu);
+        ekf.shift_declination(shift);
+        self.decl_shift = wrap_pi(self.decl_shift + shift);
+        // The kept reading now has no innovation against the filter.
+        if let Some((_, k)) = &mut self.mag_innov {
+            *k = 0.0;
+        }
         self.hdg.restart();
         self.hdg_corrections = self.hdg_corrections.saturating_add(1);
         self.pending_corrected = Some(dpsi);
@@ -2046,8 +2095,13 @@ mod tests {
             "innovation {}",
             innovation(&rig)
         );
-        assert!((rig.est.declination_shift() - dpsi).abs() < 1e-6);
-        assert!((rig.est.ekf().unwrap().declination() - (1.0 + dpsi)).abs() < 1e-5);
+        // The shift is the yaw step minus the innovation of the newest
+        // reading (R7): here the GPS had dragged the filter's yaw 0.02 rad
+        // from the magnetometer's (dpsi -0.7365, shift -0.7162 before the
+        // rule, the shift was the yaw step -0.7365).
+        let shift = rig.est.declination_shift();
+        assert!((shift - dpsi).abs() < 0.1, "shift {shift}, yaw step {dpsi}");
+        assert!((rig.est.ekf().unwrap().declination() - (1.0 + shift)).abs() < 1e-5);
         assert_eq!(
             rig.est.heading_guard().shift_rad,
             rig.est.declination_shift()
@@ -2224,7 +2278,11 @@ mod tests {
     #[test]
     fn the_shift_survives_a_new_filter_and_is_applied_again() {
         let rig = wrong_rig(1.0, 3.0);
-        let (mut rig, dpsi, _) = until_first_correction(rig, 14.0);
+        let (mut rig, _, _) = until_first_correction(rig, 14.0);
+        // The shift of the correction (the yaw step minus the innovation of
+        // the newest magnetometer reading; -0.7162 here, the yaw step being
+        // -0.7365).
+        let shift = rig.est.declination_shift();
         // An IMU stall in flight: the filter is dropped, the vehicle then
         // sits still and the estimator aligns afresh.
         rig.imu_on = false;
@@ -2232,7 +2290,7 @@ mod tests {
         fly_path(&mut rig, 3.0, t + 0.3);
         assert!(rig.est.ekf().is_none());
         assert!(
-            (rig.est.declination_shift() - dpsi).abs() < 1e-6,
+            (rig.est.declination_shift() - shift).abs() < 1e-6,
             "kept outside the filter"
         );
         rig.imu_on = true;
@@ -2248,22 +2306,22 @@ mod tests {
         }
         let at_alignment = rig.est.ekf().unwrap().x.q.yaw();
         assert!(
-            wrap_pi(at_alignment - (1.0 + dpsi)).abs() < 0.02,
+            wrap_pi(at_alignment - (1.0 + shift)).abs() < 0.02,
             "yaw at alignment {at_alignment}, want {}",
-            1.0 + dpsi
+            1.0 + shift
         );
         rig.run_until(t + 4.0);
         assert_eq!(rig.est.heading_corrections(), 1, "not cleared by the drop");
         let e = rig.est.ekf().expect("aligned again");
         assert!(
-            (e.declination() - (1.0 + dpsi)).abs() < 1e-5,
+            (e.declination() - (1.0 + shift)).abs() < 1e-5,
             "declination {}",
             e.declination()
         );
         // The heading is the corrected one (declination 1 rad plus the
         // correction), not the wrong declination's 1 rad.
         assert!(
-            wrap_pi(e.x.q.yaw() - (1.0 + dpsi)).abs() < 0.05,
+            wrap_pi(e.x.q.yaw() - (1.0 + shift)).abs() < 0.05,
             "yaw {}",
             e.x.q.yaw()
         );

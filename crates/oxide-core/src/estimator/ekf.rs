@@ -546,6 +546,15 @@ impl<T: Real> Ekf<T> {
         self.fuse_scalar(&h, nu, sigma_rad, gate)
     }
 
+    /// The heading innovation `ν` of a body-frame field at the current
+    /// state, as `fuse_mag_heading` would form it (the heading the reading
+    /// implies minus the filter's yaw, wrapped). Reads only. `None` when
+    /// the geometry is unusable.
+    pub fn heading_innovation(&self, mag_body: Vec3<T>) -> Option<T> {
+        let (nu, _) = self.heading_model(mag_body)?;
+        nu.is_finite().then_some(nu)
+    }
+
     /// The heading the magnetometer implies given the current tilt: the
     /// current yaw plus the heading innovation. `None` when the geometry is
     /// unusable.
@@ -611,10 +620,11 @@ impl<T: Real> Ekf<T> {
     }
 
     /// Adds `dpsi` (rad) to the declination the heading model uses, with its
-    /// cosine and sine: after the heading was turned by `dpsi` the field's
-    /// direction in the world frame turned by `-dpsi`, and the model's
-    /// declination must follow so that the magnetometer innovation stays
-    /// about zero. The parameter `EKF_MAG_DECL` is not touched. A value that
+    /// cosine and sine. After the heading was turned by `yaw_step` the
+    /// reading that had innovation `nu` has innovation `nu - yaw_step`, so
+    /// the estimator shifts by `yaw_step - nu` to re-reference the
+    /// magnetometer to the corrected heading (the shift is the yaw step
+    /// itself only where `nu` was zero). The parameter `EKF_MAG_DECL` is not touched. A value that
     /// is not finite is ignored.
     pub fn shift_declination(&mut self, dpsi: T) {
         if !dpsi.is_finite() {
