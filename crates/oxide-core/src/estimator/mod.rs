@@ -2116,6 +2116,312 @@ mod tests {
         assert_eq!(rig.est.heading_corrections(), 1);
     }
 
+    /// `fly_path_heading` with the whole attitude `att(t)` = (roll, pitch,
+    /// yaw) of the vehicle (rad, `t` in s from the start of the path): the
+    /// accelerometer and the magnetometer read in the body frame, the GPS in
+    /// the world frame.
+    fn fly_path_att(rig: &mut Rig, t0: f64, until: f64, att: impl Fn(f32) -> (f32, f32, f32)) {
+        let (w1, w2) = (1.1f32, 0.7f32);
+        while rig.now().as_secs_f64() < until {
+            let t = (rig.now().as_secs_f64() - t0).max(0.0) as f32;
+            let (an, ae) = (6.0 * w1 * Real::cos(w1 * t), 5.0 * w2 * Real::cos(w2 * t));
+            let (r, p, y) = att(t);
+            let q = Quat::from_euler(r, p, y);
+            rig.accel = q.inverse_rotate(Vec3::new(an, ae, -GRAVITY));
+            rig.mag_field = q.inverse_rotate(MAG);
+            rig.gps_vel = Vec3::new(6.0 * Real::sin(w1 * t), 5.0 * Real::sin(w2 * t), 0.0);
+            rig.gps_pos = Vec3::new(
+                6.0 * (1.0 - Real::cos(w1 * t)) / w1,
+                5.0 * (1.0 - Real::cos(w2 * t)) / w2,
+                0.0,
+            );
+            rig.tick();
+        }
+    }
+
+    /// A rig that has been tilted (`roll`, `pitch`) since before the
+    /// alignment, aligned, armed and airborne at 3 s.
+    fn tilted_rig(roll: f32, pitch: f32) -> Rig {
+        let mut rig = Rig::new(&EkfParams::default());
+        let q = Quat::from_euler(roll, pitch, 0.0);
+        rig.accel = q.inverse_rotate(Vec3::new(0.0, 0.0, -GRAVITY));
+        rig.mag_field = q.inverse_rotate(MAG);
+        rig.run_until(3.0);
+        rig.est.set_armed(true);
+        rig.est.set_airborne(true);
+        rig
+    }
+
+    /// What one correction did, as `flight_to_correction` saw it.
+    struct Corrected {
+        /// The yaw step.
+        dpsi: f32,
+        /// The magnetometer's heading innovation against the filter, read
+        /// from the filter just before the tick that corrected.
+        nu_before: f32,
+        /// The declination shift added by this correction.
+        shift: f32,
+        /// The magnetometer's heading innovation right after it.
+        nu_after: f32,
+    }
+
+    /// Flies until the next correction (or `limit` s) with the vehicle
+    /// attitude `att`.
+    fn flight_to_correction(
+        rig: &mut Rig,
+        limit: f64,
+        att: &impl Fn(f32) -> (f32, f32, f32),
+    ) -> Corrected {
+        let innovation = |rig: &Rig| {
+            rig.est
+                .ekf()
+                .and_then(|e| e.heading_innovation(rig.mag_field))
+                .unwrap_or(f32::NAN)
+        };
+        while rig.now().as_secs_f64() < limit {
+            let shift_before = rig.est.declination_shift();
+            let nu_before = innovation(rig);
+            let next = rig.now().as_secs_f64() + 0.001;
+            fly_path_att(rig, 3.0, next, att);
+            if let Some(dpsi) = rig.est.take_heading_corrected() {
+                return Corrected {
+                    dpsi,
+                    nu_before,
+                    shift: wrap_pi(rig.est.declination_shift() - shift_before),
+                    nu_after: innovation(rig),
+                };
+            }
+        }
+        panic!("no correction by {limit} s");
+    }
+
+    /// The true heading steps by `step` at 10 s with no gyro to show it: the
+    /// magnetometer reports the new heading, the filter (which turns by
+    /// gyro) refuses it and its yaw stays where it was, so the check finds
+    /// the filter wrong by `-step` and the magnetometer disagrees with the
+    /// filter's yaw by `+step` when the correction comes.
+    fn after_a_heading_step(step: f32, roll: f32, pitch: f32) -> (Rig, Corrected) {
+        let att = move |t: f32| (roll, pitch, if t >= 7.0 { step } else { 0.0 });
+        let mut rig = tilted_rig(roll, pitch);
+        let c = flight_to_correction(&mut rig, 30.0, &att);
+        (rig, c)
+    }
+
+    fn the_magnetometer_is_re_referenced(step: f32, roll: f32, pitch: f32) {
+        let (rig, c) = after_a_heading_step(step, roll, pitch);
+        let what = format!("step {step}, roll {roll}, pitch {pitch}: {:?}", c.nu_before);
+        // The disagreement is the step (the refused reading's innovation).
+        assert!((c.nu_before - step).abs() < 0.2, "{what}");
+        // The yaw was turned to the truth, by about the step.
+        assert!((c.dpsi - step).abs() < 0.4, "{what}, dpsi {}", c.dpsi);
+        // The shift is the yaw step minus the disagreement; it is not the
+        // yaw step (about `step` here) and it is about zero.
+        assert!(
+            (c.shift - (c.dpsi - c.nu_before)).abs() < 0.03,
+            "{what}: shift {} dpsi {} nu {}",
+            c.shift,
+            c.dpsi,
+            c.nu_before
+        );
+        assert!(c.shift.abs() < 0.4 && (c.shift - c.dpsi).abs() > 0.5 * step.abs());
+        // The same reading's innovation is zero afterwards.
+        assert!(c.nu_after.abs() < 0.02, "{what}: after {}", c.nu_after);
+        // The filter's declination is the parameter plus the shift.
+        assert_eq!(rig.est.declination_shift(), c.shift);
+        let d = rig.est.ekf().unwrap().declination();
+        assert!(
+            wrap_pi(d - (0.0 + rig.est.declination_shift())).abs() < 1e-5,
+            "{what}: declination {d}"
+        );
+        assert_eq!(rig.est.heading_guard().shift_rad, c.shift);
+    }
+
+    #[test]
+    fn a_magnetometer_that_disagrees_before_the_correction_is_re_referenced_not_shifted_with_it() {
+        the_magnetometer_is_re_referenced(0.9, 0.0, 0.0);
+        the_magnetometer_is_re_referenced(-0.9, 0.0, 0.0);
+    }
+
+    #[test]
+    fn the_re_reference_holds_with_a_tilted_vehicle() {
+        the_magnetometer_is_re_referenced(0.9, 0.2, -0.15);
+        the_magnetometer_is_re_referenced(-0.9, -0.15, 0.2);
+    }
+
+    #[test]
+    fn after_a_disturbance_the_magnetometer_does_not_pull_the_corrected_heading_out() {
+        // The class R7 is for: the field is back, the filter's yaw had been
+        // dragged; after the correction the heading stays and nothing is
+        // refused for long.
+        let (mut rig, c) = after_a_heading_step(0.9, 0.0, 0.0);
+        assert!(c.nu_before > 0.5);
+        let rejected = rig.est.status().rejected;
+        let att = |t: f32| (0.0, 0.0, if t >= 7.0 { 0.9 } else { 0.0 });
+        let until = rig.now().as_secs_f64() + 6.0;
+        fly_path_att(&mut rig, 3.0, until, att);
+        let yaw = rig.est.state().unwrap().attitude.yaw();
+        assert!(wrap_pi(yaw - 0.9).abs() < 0.2, "yaw {yaw}, truth 0.9");
+        assert!(rig.est.status().rejected <= rejected + 2);
+        assert_eq!(rig.est.heading_corrections(), 1);
+    }
+
+    /// Calls `correct_heading` at a fix at 3 s with `kept` as the kept
+    /// reading; returns the yaw step and the declination shift.
+    fn correct_with(kept: Option<(Micros, f32)>, eps: f32) -> (f32, f32, f32) {
+        let mut rig = Rig::new(&EkfParams::default());
+        rig.run_until(3.0);
+        let mut ekf = rig.est.ekf.take().unwrap();
+        let fix = Stamped::ideal(
+            Micros(3_000_000),
+            GpsSample {
+                h_acc_m: 0.6,
+                s_acc_mps: 0.2,
+                fix_3d: true,
+                ..GpsSample::default()
+            },
+        );
+        rig.est.mag_innov = kept;
+        rig.est.correct_heading(&mut ekf, &fix, eps, 0.2, 0.6, 0.3);
+        let decl = ekf.declination();
+        let step = rig.est.pending_corrected.unwrap();
+        assert_eq!(rig.est.declination_shift(), decl, "the filter's shift");
+        (step, rig.est.declination_shift(), rig.est.hdg_corrections.into())
+    }
+
+    #[test]
+    fn the_shift_is_the_yaw_step_minus_the_kept_innovation_both_signs() {
+        let at = |us: u64| Micros(us);
+        for (nu, eps) in [(0.0, 1.0), (0.4, 1.0), (-0.4, 1.0), (0.4, -1.2), (-0.7, -0.5)] {
+            let (step, shift, n) = correct_with(Some((at(2_990_000), nu)), eps);
+            assert_eq!(n, 1.0);
+            assert!((step + eps).abs() < 1e-3, "the yaw step is -eps: {step}");
+            assert!(
+                (shift - (step - nu)).abs() < 1e-5,
+                "nu {nu} eps {eps}: shift {shift} step {step}"
+            );
+        }
+        // The opposite sign would be step + nu: the two differ.
+        let (step, shift, _) = correct_with(Some((at(2_990_000), 0.4)), 1.0);
+        assert!((shift - (step + 0.4)).abs() > 0.5);
+    }
+
+    #[test]
+    fn a_kept_reading_older_than_half_a_second_is_not_used() {
+        // At the limit it is used; a little older it is not (the shift is the
+        // yaw step as before); none kept, or not finite, the same.
+        let (step, shift, _) = correct_with(Some((Micros(2_500_000), 0.4)), 1.0);
+        assert!((shift - (step - 0.4)).abs() < 1e-5, "{shift} {step}");
+        let (step, shift, _) = correct_with(Some((Micros(2_499_000), 0.4)), 1.0);
+        assert!((shift - step).abs() < 1e-6, "{shift} {step}");
+        let (step, shift, _) = correct_with(None, 1.0);
+        assert!((shift - step).abs() < 1e-6);
+        let (step, shift, _) = correct_with(Some((Micros(2_990_000), f32::NAN)), 1.0);
+        assert!((shift - step).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_magnetometer_silent_before_the_correction_leaves_the_shift_the_yaw_step() {
+        // The field turned by 0.9 rad with the true heading and the
+        // magnetometer fell silent 0.4 s after: the newest reading is long
+        // gone when the correction comes. (Its innovation, kept, is large.)
+        let att = |t: f32| (0.0, 0.0, if t >= 7.0 { 0.9 } else { 0.0 });
+        let mut rig = tilted_rig(0.0, 0.0);
+        fly_path_att(&mut rig, 3.0, 10.4, att);
+        rig.mag_on = false;
+        fly_path_att(&mut rig, 3.0, 10.8, att);
+        let kept = rig.est.mag_innov.expect("a reading was kept");
+        assert!(kept.1 > 0.5, "kept innovation {}", kept.1);
+        let c = flight_to_correction(&mut rig, 25.0, &att);
+        assert!(c.dpsi > 0.4);
+        assert!(
+            (c.shift - c.dpsi).abs() < 1e-5,
+            "shift {} yaw step {}",
+            c.shift,
+            c.dpsi
+        );
+        assert!(rig.est.mag_innov.unwrap().0 < Micros(10_450_000));
+    }
+
+    #[test]
+    fn a_refused_reading_is_kept_as_well_as_an_accepted_one() {
+        let att = |t: f32| (0.0, 0.0, if t >= 7.0 { 0.9 } else { 0.0 });
+        let mut rig = tilted_rig(0.0, 0.0);
+        fly_path_att(&mut rig, 3.0, 9.9, att);
+        // An accepted reading: kept, with a small innovation.
+        let (t, nu) = rig.est.mag_innov.expect("kept");
+        assert!(nu.abs() < 0.1, "accepted: {nu}");
+        // (The filter fuses at its delayed horizon.)
+        assert!(rig.now().as_secs_f64() - t.as_secs_f64() < 0.35);
+        // The field turns by 0.9 rad: the readings are refused (the
+        // rejection count rises) and each is kept with its innovation.
+        let rejected = rig.est.status().rejected;
+        fly_path_att(&mut rig, 3.0, 10.6, att);
+        assert!(rig.est.status().rejected > rejected + 5, "refused");
+        let (t, nu) = rig.est.mag_innov.expect("kept");
+        assert!((nu - 0.9).abs() < 0.2, "refused reading's innovation {nu}");
+        assert!(rig.now().as_secs_f64() - t.as_secs_f64() < 0.35);
+    }
+
+    #[test]
+    fn two_corrections_the_shift_is_the_sum_and_disarm_and_a_new_filter_keep_it_straight() {
+        // The declination fault is corrected first; then the true heading
+        // steps by 0.9 rad at 10 s with no gyro to show it.
+        let att = |t: f32| (0.0, 0.0, if t >= 7.0 { 0.9 } else { 0.0 });
+        let mut rig = wrong_rig(1.0, 3.0);
+        let first = flight_to_correction(&mut rig, 14.0, &att);
+        let after_first = rig.est.declination_shift();
+        assert!((after_first - first.shift).abs() < 1e-6);
+        assert!(
+            (first.shift - (first.dpsi - first.nu_before)).abs() < 0.03,
+            "{} {} {}",
+            first.shift,
+            first.dpsi,
+            first.nu_before
+        );
+        let second = flight_to_correction(&mut rig, 40.0, &att);
+        assert_eq!(rig.est.heading_corrections(), 2);
+        assert!(
+            (second.shift - (second.dpsi - second.nu_before)).abs() < 0.03,
+            "{} {} {}",
+            second.shift,
+            second.dpsi,
+            second.nu_before
+        );
+        assert!(second.nu_after.abs() < 0.02);
+        // The kept sum, the heading guard's record and the filter's own
+        // declination are the same angle.
+        let sum = wrap_pi(first.shift + second.shift);
+        assert!((rig.est.declination_shift() - sum).abs() < 1e-5);
+        let d = rig.est.ekf().unwrap().declination();
+        assert!(wrap_pi(d - (1.0 + sum)).abs() < 1e-5, "declination {d}");
+        assert_eq!(rig.est.heading_guard().shift_rad, rig.est.declination_shift());
+        // A new filter (an IMU stall) reads the parameter and the sum, and
+        // forgets the kept reading.
+        rig.imu_on = false;
+        let t = rig.now().as_secs_f64();
+        fly_path_att(&mut rig, 3.0, t + 0.3, att);
+        assert!(rig.est.ekf().is_none());
+        assert!(rig.est.mag_innov.is_none(), "cleared with the filter");
+        assert!((rig.est.declination_shift() - sum).abs() < 1e-5);
+        rig.imu_on = true;
+        rig.accel = Vec3::new(0.0, 0.0, -GRAVITY);
+        rig.mag_field = Quat::from_euler(0.0, 0.0, 0.9).inverse_rotate(MAG);
+        rig.gps_vel = Vec3::zero();
+        while rig.est.ekf().is_none() {
+            rig.tick();
+            assert!(rig.now().as_secs_f64() < t + 4.0);
+        }
+        let d = rig.est.ekf().unwrap().declination();
+        assert!(wrap_pi(d - (1.0 + sum)).abs() < 1e-5, "declination {d}");
+        // Disarm clears the shift and the kept reading.
+        rig.run_until(rig.now().as_secs_f64() + 1.0);
+        assert!(rig.est.mag_innov.is_some());
+        rig.est.set_airborne(false);
+        rig.est.set_armed(false);
+        assert_eq!(rig.est.declination_shift(), 0.0);
+        assert!(rig.est.mag_innov.is_none());
+    }
+
     #[test]
     fn the_fit_restarts_at_a_correction_and_one_verdict_is_one_correction() {
         let rig = wrong_rig(1.0, 3.0);
