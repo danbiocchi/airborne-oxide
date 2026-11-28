@@ -67,7 +67,15 @@ M1b replaces the simulator's ground-truth state with an estimate made from noisy
 
 **Stage 1 is a step, measured in simulation only. It is not for flight on a real vehicle until at least limits 4 and 7 below are dealt with (stage 2, items 1 and 2) and the board's GPS time stamp is checked (limit 6).**
 
-In short. It corrects a wrong heading that no rule saw before, and it never touched a healthy flight. But four of the conditions fixed before the measurements failed on the fresh set, and two of them also on the fixed set; the first form fails them too. A fifth, no containment, failed on the file that was to join the standard set: in the plain fault itself one run in 200 ends in a forced landing. A magnetometer reading that is wrong at the moment of a correction is learned for the rest of the flight. And a containment is not a safe ending: the landing that follows flies without GPS and can fly away. Each is below with its figures.
+In short:
+
+- It corrects a wrong heading that no rule saw before, at 0.8 rad and more, and it never touched a healthy flight.
+- Four of the conditions fixed before the measurements **failed** on the fresh set ((a), (b), (c), (c2)), and two of them also on the fixed set ((b), (c2)). The first form fails them too.
+- A fifth, no containment, **failed** on the file that was to join the standard set: in the plain fault itself one run in 200 ends in a forced landing.
+- What the magnetometer reads at the moment of a correction is learned for the rest of the flight; one flight went 2,035 m and was still armed.
+- A containment is not a safe ending: the landing that follows flies without GPS and can fly away.
+
+Each is below with its figures, in the grounds and in the known limits.
 
 ### The fault
 
@@ -75,7 +83,13 @@ A heading estimate that is wrong by a large angle makes the position loop push t
 
 ### The decision
 
-**1. The check** (`heading_check.rs`). At every GPS fix while the vehicle is airborne (armed and not landed, as the supervisor says), the GPS velocity change since the last fix is compared with the velocity change the filter integrated from the IMU over the same interval, turned into the world frame by the filter's own attitude. If the heading is wrong by `eps`, the second is the first turned by `eps` about Down. One angle is fitted in closed form over a fading window (`EKF_HDG_TAU`), with its one-sigma `sigma`. It reads any angle, ±π included. An interval is used only if it lasts 0.1 to 0.3 s, the receiver's speed accuracy is at most 0.5 m/s, and the two velocity changes have about the same size (a rotation does not change the size; a GPS jump does, and restarts the fit). A gap of more than 1 s restarts it too. The verdict needs its gates open: enough acceleration (`Sa` at least 0.3 m²/s²), a scale `kappa` from 0.5 to 2, a residual `rho` of at most 0.85 m/s. Then the rule: `(|eps| - EKF_HDG_THR) / sigma` at least `EKF_HDG_K`, held for `EKF_HDG_T`.
+**1. The check** (`heading_check.rs`).
+
+- At every GPS fix while the vehicle is airborne (armed and not landed, as the supervisor says), the GPS velocity change since the last fix is compared with the velocity change the filter integrated from the IMU over the same interval, turned into the world frame by the filter's own attitude. If the heading is wrong by `eps`, the second is the first turned by `eps` about Down.
+- One angle is fitted in closed form over a fading window (`EKF_HDG_TAU`), with its one-sigma `sigma`. It reads any angle, ±π included.
+- An interval is used only if it lasts 0.1 to 0.3 s, the receiver's speed accuracy is at most 0.5 m/s, and the two velocity changes have about the same size. A rotation does not change the size; a GPS jump does, and restarts the fit. A gap of more than 1 s restarts it too.
+- The gates: enough acceleration (`Sa` at least 0.3 m²/s²), a scale `kappa` from 0.5 to 2, a residual `rho` of at most 0.85 m/s.
+- The rule: with the gates open, `(|eps| - EKF_HDG_THR) / sigma` at least `EKF_HDG_K`, held for `EKF_HDG_T`.
 
 | Parameter | Default | Range | Reason |
 |---|---|---|---|
@@ -122,7 +136,12 @@ All measurements are simulator flights on runs 500 and up; `gust-hold`'s runs 0 
 
 The first form fails the same conditions, within one or two flights of these counts. The failures were recorded, not mended: no constant was tuned to pass (rulings R4 and R6). The three uncorrected flights hold position (at most 3.15 m from the set-point) with the heading 0.7 rad wrong. Over 120 s hovers (first form), 7 of 270 at 0.8 to 0.9 rad are never corrected and hold with 0.69 to 0.73 rad wrong for the whole flight. The fit reads the heading error too large, by 0.17 to 0.19 rad on average, at every angle from 0.8 to 2.0 rad; the cause is not established.
 
-**Condition (d) fails on the file that was to join the standard set.** `wrong-heading-offboard` is `gust-hold` with `EKF_MAG_DECL = 1.57`, flown on its own 200 runs on both profiles: 400 flights. All 400 are corrected. But run 69 is contained on both profiles. The first correction (-1.956 rad on the F405, -1.961 on the H743, at 6.80 s) over-reads an error of 1.57 rad by 0.39 rad; the second (+0.750 / +0.782 at 10.80 s) does not finish the job; the third verdict (16.0 s / 16.2 s) contains: `ESTIMATOR_UNHEALTHY`, `LandNow`. The vehicle lands 29.9 m (F405) and 74.6 m (H743) from home. The first form holds that run (its second correction is +0.685 / +0.720 at 11.0 s). So condition (d), which held on the 828 flights of the two sets in both forms, fails for the proposed form on 2 of these 400 flights, one run of 200. By the stop rule fixed for that file, it was not added. The largest tilt in the 400 flights is 49.7°.
+**Condition (d) fails on the file that was to join the standard set.** `wrong-heading-offboard` is `gust-hold` with `EKF_MAG_DECL = 1.57`, flown on its own 200 runs on both profiles: 400 flights. All 400 are corrected.
+
+- But run 69 is contained on both profiles. The first correction (-1.956 rad on the F405, -1.961 on the H743, at 6.80 s) over-reads an error of 1.57 rad by 0.39 rad; the second (+0.750 / +0.782 at 10.80 s) does not finish the job; the third verdict (16.0 s / 16.2 s) contains: `ESTIMATOR_UNHEALTHY`, `LandNow`. The vehicle lands 29.9 m (F405) and 74.6 m (H743) from home.
+- The first form holds that run (its second correction is +0.685 / +0.720 at 11.0 s).
+
+So condition (d), which held on the 828 flights of the two sets in both forms, fails for the proposed form on 2 of these 400 flights, one run of 200. By the stop rule fixed for that file, it was not added. The largest tilt in the 400 flights is 49.7°.
 
 **Healthy flights: the guard never acts.** 1,430 flights of the scenario set, 600 with sustained turns, 60 hard manoeuvres (figures of eight, a climbing spiral, an orbit in gusty wind, dashes with hard stops) and 310 flown with the proposed binary: zero heading events, and every trace hash equal to that of the simulator without the guard. The largest value of the statistic with the gates open was 0.283 (dashes), against 2 held for 1 s.
 
