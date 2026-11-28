@@ -2285,6 +2285,8 @@ mod tests {
         let decl = ekf.declination();
         let step = rig.est.pending_corrected.unwrap();
         assert_eq!(rig.est.declination_shift(), decl, "the filter's shift");
+        // The reading's innovation against the filter is zero now.
+        assert!(rig.est.mag_innov.is_none_or(|(_, nu)| nu == 0.0));
         (step, rig.est.declination_shift(), rig.est.hdg_corrections.into())
     }
 
@@ -2360,6 +2362,50 @@ mod tests {
         let (t, nu) = rig.est.mag_innov.expect("kept");
         assert!((nu - 0.9).abs() < 0.2, "refused reading's innovation {nu}");
         assert!(rig.now().as_secs_f64() - t.as_secs_f64() < 0.35);
+    }
+
+    #[test]
+    fn the_kept_innovation_is_the_one_before_the_fusion_and_zero_on_the_reset_path() {
+        // An accepted reading (turned by 0.25 rad, inside the gate): the
+        // kept innovation is what the filter formed before it fused the
+        // reading, not what was left of it.
+        let mut rig = Rig::new(&EkfParams::default());
+        rig.run_until(5.0);
+        let q = Quat::from_euler(0.0, 0.0, 0.25);
+        rig.mag_field = q.inverse_rotate(MAG);
+        let want = rig.est.ekf().unwrap().heading_innovation(rig.mag_field).unwrap();
+        assert!((want - 0.25).abs() < 0.02, "{want}");
+        let rejected = rig.est.status().rejected;
+        while rig.est.mag_innov.unwrap().0 < Micros(5_000_000) {
+            rig.tick();
+            assert!(rig.now().as_secs_f64() < 6.0);
+        }
+        let (_, nu) = rig.est.mag_innov.unwrap();
+        assert_eq!(rig.est.status().rejected, rejected, "accepted");
+        assert!((nu - want).abs() < 0.004, "kept {nu}, formed {want}");
+        // The reset path (the magnetometer returns after its timeout): the
+        // yaw is set to the reading's heading, the innovation kept is zero
+        // whatever was kept before.
+        rig.mag_on = false;
+        rig.run_until(40.0);
+        rig.est.mag_innov = Some((Micros(1), 0.7));
+        rig.mag_on = true;
+        rig.run_until(41.0);
+        let (t, nu) = rig.est.mag_innov.unwrap();
+        assert!(t.0 > 40_000_000 && nu.abs() < 0.05, "{t:?} {nu}");
+        assert!(rig.est.status().resets > 0);
+    }
+
+    #[test]
+    fn disarm_clears_the_kept_reading_of_a_flight_that_was_never_corrected() {
+        let mut rig = Rig::new(&EkfParams::default());
+        rig.run_until(4.0);
+        rig.est.set_armed(true);
+        rig.run_until(5.0);
+        assert!(rig.est.mag_innov.is_some());
+        rig.est.set_armed(false);
+        assert!(rig.est.mag_innov.is_none());
+        assert!(rig.est.ekf().is_some(), "an untouched filter is not dropped");
     }
 
     #[test]
