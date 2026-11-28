@@ -590,7 +590,7 @@ declare_params! {
         count EKF_HDG_NMAX = hdg_max_corrections: 2, 0, 5, "", Estimator, disarmed,
             "Heading corrections allowed per flight when the heading disagrees with the vehicle's own motion; the next disagreement lands the vehicle (the heading is declared invalid until disarm: ESTIMATOR_UNHEALTHY, LandNow). 0 detects and contains only: the first disagreement lands. Two: one correction for the fault, one for the residual or a second effect; a third means the error is not constant.";
         f32 EKF_HDG_THR = hdg_threshold_rad: 0.3, 0.1, 1.0, "rad", Estimator, disarmed,
-            "Heading error worth acting on: about half the smallest error at which the position loop turns unstable (0.65 rad in Position mode), so what is left uncorrected keeps a factor of 2 of margin. PX4 uses 25 degrees (0.44 rad).";
+            "Heading error worth acting on: about half the smallest error at which the position loop turns unstable (0.65 rad in Position mode), so what is left uncorrected keeps a factor of 2 of margin. PX4 uses 25 degrees (0.44 rad). The check uses GPS fixes 0.1 s to 0.3 s apart and takes its noise floor from EKF_GPS_VEL_N.";
         f32 EKF_HDG_K = hdg_k_sigma: 2.0, 1.0, 5.0, "sigma", Estimator, disarmed,
             "Confidence with which the heading error must exceed EKF_HDG_THR before the check says so: the lower bound at this many standard deviations (2 is 97.7 percent, one sided). 3 is the conservative choice.";
         secs EKF_HDG_T = hdg_persist_us: 1.0, 0.4, 5.0, "s", Estimator, disarmed,
