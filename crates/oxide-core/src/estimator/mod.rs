@@ -257,9 +257,12 @@ impl Estimator {
 
     /// The supervisor's `armed`. Falling to disarmed ends the flight: the
     /// correction count, the containment latch and the declination shift
-    /// are cleared. If any of them was set the filter's heading and the
-    /// magnetometer now disagree by the shift, so the filter is dropped and
-    /// aligns again from the magnetometer with the declination parameter
+    /// are cleared. If any of them was set the filter is dropped, because
+    /// a correction (or a shift) leaves the filter's heading and the
+    /// magnetometer disagreeing by the shift, and the latch alone (a
+    /// containment with no correction, so no shift) also drops it: the
+    /// filter's heading was declared untrustworthy, and a fresh alignment is the way out.
+    /// It aligns again from the magnetometer with the declination parameter
     /// (the estimator's own re-alignment, as after an IMU stall): the
     /// vehicle cannot be armed until that is done (no estimate meanwhile).
     pub fn set_armed(&mut self, armed: bool) {

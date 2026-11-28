@@ -242,6 +242,9 @@ impl LinkConfig {
 /// a rotor beyond the airframe's `rotors` or with a scale outside 0 to 1, and a
 /// ground-station or brain fault
 /// when `links` has no such link. Such a fault would silently fly undisturbed.
+/// It also refuses a non-finite `mag-rotate` angle, a `ramp_s` that is
+/// negative or longer than half the window, a negative `sigma_mps` or
+/// `s_acc_mps`, and a `gps-time-offset` of more than `MAX_GPS_TIME_OFFSET_S`.
 pub fn validate_faults(
     faults: &[Fault],
     rotors: usize,

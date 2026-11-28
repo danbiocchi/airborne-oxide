@@ -503,7 +503,8 @@ pub struct SensorSuite<const N: usize> {
     gps_queue: VecDeque<Stamped<GpsSample>>,
     base_us: u64,
     /// The faults that act on the values the sensors report (`mag-rotate`,
-    /// `gps-vel-offset`, `gps-vel-noise`); see [`SensorSuite::with_faults`].
+    /// `gps-vel-offset`, `gps-vel-noise`) or on a fix's time stamp
+    /// (`gps-time-offset`); see [`SensorSuite::with_faults`].
     faults: Vec<Fault>,
     /// The extra GPS velocity noise's own stream: no other draw moves.
     gps_vel_noise_rng: Rng,
@@ -1366,7 +1367,8 @@ mod tests {
 }
 
 /// The faults that change what a sensor reports (`mag-rotate`,
-/// `gps-vel-offset`, `gps-vel-noise`), seen on the sensor's output.
+/// `gps-vel-offset`, `gps-vel-noise`, `gps-time-offset`), seen on the
+/// sensor's output.
 #[cfg(test)]
 mod fault_tests {
     use super::*;

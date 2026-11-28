@@ -75,11 +75,12 @@ position = [0.0, 0.0, 0.0]
 yaw = 0.0
 
 # The limits are measured: this file flown on all 10 runs and both profiles
-# (20 flights) with the release binary at the head of feat/heading-guard.
-# Every flight is corrected once (HeadingCorrected, 6.8 to 8.4 s) and none is
-# contained; [expect] cannot say that, the test
-# `a_wrong_compass_in_the_standard_scenario_is_corrected_once` in
-# crates/oxide-sim/tests/heading_check.rs does. After the correction the
+# (20 flights) once, by the builder, with the release binary at the head of
+# feat/heading-guard. Every one of those flights was corrected once
+# (HeadingCorrected, 6.8 to 8.4 s) and none was contained; [expect] cannot say
+# that. The test `a_wrong_compass_in_the_standard_scenario_is_corrected_once`
+# in crates/oxide-sim/tests/heading_check.rs says it, but flies run 0 on each
+# profile only: the other runs rest on [expect] and the pinned hashes. After the correction the
 # vehicle is up to 21 m from home and tilts up to 40.3 deg, so the limits
 # below are not rc-loss-position's.
 [expect]

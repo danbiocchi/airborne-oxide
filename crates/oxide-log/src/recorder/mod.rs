@@ -757,9 +757,12 @@ impl<const CAP: usize> Recorder<CAP> {
         }
         // Due on its clock, or at once for a GPS fix the heading check has
         // judged since the last record: one record per fix. A record written
-        // for a fix starts the clock again from that moment, so the topic
-        // stays at its rate (5 Hz, one record per fix at the fix rate) and
-        // the clock does not write a second record beside it.
+        // for a fix starts the clock again from that moment. When judged
+        // fixes are exactly one period apart the clock never writes a record
+        // beside a fix's. When two judged fixes are not exactly one period
+        // apart (a time-stamp fault, jitter, a fix without a 3D lock), the
+        // clock can fire first and write a record that repeats the last
+        // fit; `fit_seq` tells such a record from the fix's own.
         let fit_fresh = tel.heading_fit.seq != self.fit_seq;
         let due = if fit_fresh {
             self.clocks.estimator = Clock::new(period::HZ_5);

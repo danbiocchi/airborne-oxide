@@ -87,8 +87,10 @@ fn fly(scenario: &str, profile: Profile, index: u64, params: &[(&str, f64)]) -> 
     out
 }
 
-/// The check's own parameters set so that it can never say anything: a
-/// threshold of 1 rad at 5 sigma held for 5 s.
+/// The check's own parameters set as unwilling as they allow: a threshold of
+/// 1 rad at 5 sigma held for 5 s (the tops of their ranges). It can still
+/// speak for an error well above 1 rad held for 5 s, so use it only at about
+/// 1 rad of error or on healthy flights.
 const SILENT: [(&str, f64); 3] = [("EKF_HDG_THR", 1.0), ("EKF_HDG_K", 5.0), ("EKF_HDG_T", 5.0)];
 
 #[test]
@@ -125,8 +127,10 @@ fn a_wrong_declination_is_corrected_and_until_then_the_flight_is_the_silenced_on
         assert_eq!(loud.corrections, 1, "{}", profile.name);
         assert!(!loud.contained, "{}", profile.name);
         // The same flight with the check silenced never corrects, and is the
-        // same flight bit for bit until the correction (the plumbing adds
-        // nothing before it).
+        // same flight bit for bit until the correction (both flights run the
+        // check; that it adds nothing before a correction is held by
+        // `an_uncorrected_flight_with_a_declination_is_the_flight_before_the_guard`
+        // and the pinned hashes).
         wrong.extend(SILENT);
         let quiet = fly("gust-hold", profile, index, &wrong);
         assert_eq!(quiet.verdicts, 0, "{}", profile.name);
@@ -242,8 +246,10 @@ fn corrected_and_contained_flights_replay_bit_for_bit() {
             contained |= sim.core().estimator().heading_contained();
         }
         sim.finish_log().expect("finishes");
-        // Both are cleared at the disarm after the landing (the core tells
-        // the estimator the supervisor's `armed`): the flights end landed.
+        // The count, the latch and the shift are cleared at the disarm after
+        // the landing (the core tells the estimator the supervisor's
+        // `armed`). Only the contained flight (nmax 0) is checked here; the
+        // corrected flights' count and shift at the end are not.
         if nmax <= 0.0 {
             let est = sim.core().estimator();
             assert!(!est.heading_contained() && est.heading_corrections() == 0);

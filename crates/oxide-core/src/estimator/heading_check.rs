@@ -1018,9 +1018,10 @@ mod tests {
 
     #[test]
     fn a_broken_streak_starts_again() {
-        // Four disagreeing fixes, one fix with an interval that is not used
-        // (too long), then the count starts over: the verdict needs five
-        // more.
+        // A streak of three disagreeing fixes, one fix with an interval
+        // that is not used (too long), then the count starts over: the
+        // verdict needs five more. (The first two lines below only build a
+        // run that is then thrown away.)
         let mut d = Drive::new();
         d.run(5, 1.5);
         // Find a state with a streak of exactly 3.

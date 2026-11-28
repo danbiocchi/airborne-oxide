@@ -21,7 +21,10 @@
 //!                             # preset's (150000 realistic, 0 ideal); a whole number of ms, at most 5 s.
 //!                             # It models a delay the filter KNOWS (every fix still carries its true
 //!                             # measurement time): up to the filter's horizon it changes nothing in the
-//!                             # flight, beyond it the fixes are too late and there is no GPS at all. A
+//!                             # flight; a fix is dropped as too late only when it arrives after the filter
+//!                             # has passed its time, which is the horizon plus up to one filter period
+//!                             # (4 ms at 250 Hz). From there on there is no GPS at all; in the band just
+//!                             # above the horizon the fixes are still fused, one filter step late. A
 //!                             # wrong latency is the fault gps-time-offset below.
 //! estimator = "ekf"           # "external" (truth) | "ekf"
 //! [sim.links]
@@ -52,7 +55,7 @@
 //! kind = "gps-loss"           #       mag-loss, rc-loss, rc-silent, gcs-loss, brain-crash, brain-hang,
 //! start_s = 15.0              #       mag-rotate, gps-vel-offset, gps-vel-noise, gps-time-offset (below)
 //! # end_s = 19.0              # absent = to the end of the run
-//! # Three faults change what a sensor reports, from start_s to end_s (a window is start <= t < end):
+//! # Four faults change what a sensor reports, from start_s to end_s (a window is start <= t < end):
 //! #   kind = "mag-rotate"     # the field the magnetometer sees is rotated about Down by angle_rad
 //! #   angle_rad = 1.5         #   (required, finite, either sign; positive turns north towards east);
 //! #   ramp_s = 2.0            #   default 0 = a step; else the angle rises linearly over ramp_s from the
