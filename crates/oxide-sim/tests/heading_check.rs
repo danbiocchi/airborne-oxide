@@ -381,6 +381,12 @@ fn a_healthy_sustained_turn_is_left_alone() {
     }
 }
 
+/// The length of a horizontal vector (through the core's own math, as the
+/// lint wants).
+fn horizontal(x: f64, y: f64) -> f64 {
+    oxide_core::math::Real::sqrt(x * x + y * y)
+}
+
 /// A magnetic disturbance that drags the filter's yaw and then ends (the
 /// class of ruling R7). `tests/data/heading-disturbance-ends.toml` is
 /// `rc-loss-position` with the fault `mag-rotate` of 0.6 rad from 10 s to
@@ -458,7 +464,7 @@ fn a_disturbance_that_ends_is_corrected_once_and_the_heading_stays() {
                     }
                 }
                 if let Some(&(x, y)) = track.get(i) {
-                    worst = worst.max((r.position.x - x).hypot(r.position.y - y));
+                    worst = worst.max(horizontal(r.position.x - x, r.position.y - y));
                 }
                 i += 1;
                 if r.armed {
@@ -468,7 +474,7 @@ fn a_disturbance_that_ends_is_corrected_once_and_the_heading_stays() {
             }
             let last = last.expect("a flight");
             let verdict = checker.finish();
-            let home = last.position.x.hypot(last.position.y);
+            let home = horizontal(last.position.x, last.position.y);
             eprintln!(
                 "{what}: corrections {corrected}, largest distance from the plain flight {worst:.2} m, home {home:.2} m, shift before landing {shift_before_landing:.3} rad"
             );
