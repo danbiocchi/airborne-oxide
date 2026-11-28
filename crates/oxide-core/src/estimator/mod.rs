@@ -2705,7 +2705,10 @@ mod tests {
         // Still judged, for the log: the fit's sequence number goes on
         // (6 s at one fix in 0.2 s).
         let seq = rig.est.heading_fit().seq;
-        assert!(seq >= seq_at_latch + 20, "seq {seq} at the latch {seq_at_latch}");
+        assert!(
+            seq >= seq_at_latch + 20,
+            "seq {seq} at the latch {seq_at_latch}"
+        );
         // And no second event, however many verdict fixes follow.
         assert!(!rig.est.take_heading_contained());
     }
