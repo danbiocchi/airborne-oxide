@@ -492,3 +492,45 @@ fn a_disturbance_that_ends_is_corrected_once_and_the_heading_stays() {
         }
     }
 }
+
+/// The standard file `wrong-heading-position` (rc-loss-position's flight with
+/// `EKF_MAG_DECL` 1.57) on run 0, both profiles: its `[expect]` cannot say
+/// that the guard acted, so this does. Exactly one `HeadingCorrected`, no
+/// `HeadingContained`, the file's own limits met and no latch at the end.
+/// (Its sister file `wrong-heading-offboard`, gust-hold's flight with the
+/// same parameter, is not in the standard set: on run 69 of both profiles
+/// its first correction was followed by a second and a containment, see
+/// report-PB.)
+#[test]
+fn a_wrong_compass_in_the_standard_scenario_is_corrected_once() {
+    use oxide_core::io::EventKind;
+    use oxide_sim::scenario_file::Checker;
+    let path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/wrong-heading-position.toml");
+    let file = scenario_file::load_path(&path).expect("the file loads");
+    for profile in [F405_LEAN, H743_FULL] {
+        let what = format!("{} run 0", profile.name);
+        let mut sim = file.build_with_params(profile, 0, &[]).expect("builds");
+        let mut checker = Checker::new(&file);
+        let (mut corrected, mut contained) = (0_u32, 0_u32);
+        loop {
+            let r = sim.step();
+            if r.t >= file.end() {
+                break;
+            }
+            checker.add(&r);
+            for e in r.core.as_ref().expect("core part").events.iter() {
+                match e.kind {
+                    EventKind::HeadingCorrected { .. } => corrected += 1,
+                    EventKind::HeadingContained => contained += 1,
+                    _ => {}
+                }
+            }
+        }
+        let verdict = checker.finish();
+        assert_eq!(corrected, 1, "{what}: corrections");
+        assert_eq!(contained, 0, "{what}: containment");
+        assert!(!sim.core().estimator().heading_contained(), "{what}");
+        assert!(verdict.passed(), "{what}: {:?}", verdict.first_problem());
+    }
+}

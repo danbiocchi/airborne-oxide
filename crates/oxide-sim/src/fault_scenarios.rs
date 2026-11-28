@@ -18,7 +18,7 @@ use std::sync::OnceLock;
 use crate::scenario_file::{self, ScenarioFile};
 
 /// Every scenario file in `scenarios/` as `(name, text)`, sorted by name.
-pub const EMBEDDED: [(&str, &str); 44] = [
+pub const EMBEDDED: [(&str, &str); 45] = [
     (
         "baro-loss",
         include_str!("../../../scenarios/baro-loss.toml"),
@@ -175,6 +175,10 @@ pub const EMBEDDED: [(&str, &str); 44] = [
     (
         "setpoint-gap",
         include_str!("../../../scenarios/setpoint-gap.toml"),
+    ),
+    (
+        "wrong-heading-position",
+        include_str!("../../../scenarios/wrong-heading-position.toml"),
     ),
     (
         "yaw-step-large",
