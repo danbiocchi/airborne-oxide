@@ -51,7 +51,7 @@ Topics that exist in PX4 use PX4's current name, fields and units:
 | `battery_status` | the battery sample and monitor | 5 Hz |
 | `vehicle_status`, `failsafe_flags` | the status | on change, and 1 Hz |
 
-What has no PX4 counterpart goes in our own topics: `oxide_status` (validity flags, pre-arm flags, failsafe reasons and action, timing faults; on change, and 1 Hz), `oxide_estimator` (health counters; 5 Hz), `oxide_event` (below) and `oxide_logger` (§7; 1 Hz).
+What has no PX4 counterpart goes in our own topics: `oxide_status` (validity flags, pre-arm flags, failsafe reasons and action, timing faults; on change, and 1 Hz), `oxide_estimator` (health counters, and the heading check's fit and the heading guard's state, [ADR-0002](0002-estimator.md) amendment of 28 November; 5 Hz), `oxide_event` (below) and `oxide_logger` (§7; 1 Hz).
 
 - **Conventions are PX4's.** Quaternions are w first, body to world, which is already the core's. Thrust is normalised by the rotors' total maximum thrust and is negative upward. Torque is normalised by the largest torque the rotors can produce about each axis (for the reference quad: 32 N, and 1.27, 1.27 and 0.26 N·m). The magnetic field is in gauss. The conversions are in one place and tested.
 - **Time stamps.** `timestamp` is the tick time. `timestamp_sample`, on topics made from the estimate or the commands, is the time of the newest IMU sample.
@@ -73,7 +73,7 @@ The core gains one read-only accessor, `Core::telemetry()`, for values it comput
 
 - **`vehicle_gnss`.** PX4's topic is geodetic and the core's GPS sample is local. It waits for a geodetic origin, which arrives with a real GPS driver. Flight Review's map is therefore empty.
 - **`cpuload`.** It needs the firmware's measurement.
-- **`estimator_status`.** PX4's topic carries a test ratio for each fused measurement, a reset counter for each axis and bits for specific faults. The estimator reports less: whether it is aligned and aided, how many measurements it rejected and how often it reset (`oxide_estimator`). A log must not carry a zero the core did not compute, so the topic waits for an estimator that reports these values. Flight Review's estimator-flags plot is therefore absent.
+- **`estimator_status`.** PX4's topic carries a test ratio for each fused measurement, a reset counter for each axis and bits for specific faults. The estimator reports less: whether it is aligned and aided, how many measurements it rejected and how often it reset, and the heading check's fit with the GPS velocity test ratio of the fix it judged (`oxide_estimator`). A log must not carry a zero the core did not compute, so the topic waits for an estimator that reports these values. Flight Review's estimator-flags plot is therefore absent.
 - **Consumed charge and state of charge.** The battery monitor works on voltage and has no capacity, so `battery_status.discharged_mah` and `remaining` carry PX4's value for unknown, -1. Flight Review draws them as flat lines.
 - **Topics Flight Review can plot and the core has no data for:** `manual_control_switches`, `vehicle_imu_status`, `esc_status`, `vehicle_angular_acceleration`.
 - **PX4's event topic with its metadata.** Logged strings do the job.
