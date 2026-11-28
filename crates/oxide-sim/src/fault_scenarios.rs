@@ -208,9 +208,11 @@ fn is_pair(s: &ScenarioFile) -> bool {
     s.name.starts_with("pair-")
 }
 
-/// Embedded files that state `[expect]` and are neither pairings nor
-/// injected failures: flights that must stay failsafe-free.
-const NOT_A_FAULT: [&str; 1] = ["yaw-step-large"];
+/// Embedded files that state `[expect]` and are neither pairings nor one of
+/// the 20 named failures: `yaw-step-large` is a flight that must stay
+/// failsafe-free; `wrong-heading-position` is rc-loss-position with a
+/// compass a quarter turn off, a flight for the heading guard.
+const NOT_A_FAULT: [&str; 2] = ["wrong-heading-position", "yaw-step-large"];
 
 /// The 20 named fault scenarios: embedded files that state `[expect]` and
 /// are not pairings (nor in [`NOT_A_FAULT`]).
@@ -291,7 +293,7 @@ mod tests {
         sorted.sort_unstable();
         sorted.dedup();
         assert_eq!(sorted.len(), names.len(), "duplicate scenario name");
-        assert_eq!(embedded().len(), 20 + 21 + 2 + 1);
+        assert_eq!(embedded().len(), 20 + 21 + 2 + 2);
     }
 
     #[test]

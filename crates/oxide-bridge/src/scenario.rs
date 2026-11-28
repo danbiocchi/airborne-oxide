@@ -648,8 +648,17 @@ mod tests {
         }
         // Every file of the repository translates: the five stick files
         // included, none is refused for a fault or a parameter outside the
-        // table.
-        assert!(why.is_empty(), "{why:?}");
+        // table, except the one file that sets the declination of our own
+        // core's compass (`EKF_MAG_DECL`, which ArduCopter does not have): it
+        // tests our heading guard alone, is not for the gate (`gate::plan::
+        // NOT_FOR_THE_GATE`) and the bridge must refuse it, not fly it.
+        assert_eq!(
+            why,
+            vec![(
+                "wrong-heading-position".to_string(),
+                Untranslatable::Param("EKF_MAG_DECL".to_string())
+            )]
+        );
         for must in [
             "rc-loss-position",
             "rc-loss-on-ground",
