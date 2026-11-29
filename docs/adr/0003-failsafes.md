@@ -17,7 +17,7 @@ The estimate is no longer all-or-nothing. It carries five flags, and each contro
 | Flag | Meaning | EKF sets it while |
 |---|---|---|
 | `attitude` | Roll, pitch, body rates | the filter is running (IMU fresh, tilt aligned) |
-| `heading` | Yaw | heading initialised, and a magnetometer reading accepted within `mag_timeout_us` (30 s) |
+| `heading` | Yaw | heading initialised, a magnetometer reading accepted within `mag_timeout_us` (30 s), and the heading guard's containment latch not set ([ADR-0002](0002-estimator.md), amendment of 28 November) |
 | `altitude` | Height, vertical speed | a barometer reading accepted within `baro_timeout_us` (5 s) |
 | `velocity` | Horizontal velocity | heading valid, and a GPS fix accepted within `gps_timeout_us` (5 s) |
 | `position` | Horizontal position | velocity valid, and a GPS fix accepted within `pos_timeout_us` (1.5 s) |
@@ -75,7 +75,7 @@ A *reason* is a condition that is currently true. Each maps to an action, someti
 | `BATTERY_LOW` | Filtered, load-compensated cell voltage below `battery_low_v` (3.5 V) for 2 s; latches | Armed | `Rtl` |
 | `BATTERY_CRITICAL` | Same, below `battery_critical_v` (3.3 V); latches | Armed | `LandNow` |
 | `GPS_LOST` | `position` invalid | Offboard, or while another failsafe is in force | `Hold`; after `gps_loss_land_s` (30 s), `Land` |
-| `ESTIMATOR_UNHEALTHY` | `attitude` valid, but `altitude` or `heading` invalid, or the filter reported a numerical fault | Armed | `LandNow` |
+| `ESTIMATOR_UNHEALTHY` | `attitude` valid, but `altitude` or `heading` invalid, or the filter reported a numerical fault. Since the heading guard, `heading` is also invalid from a containment until disarm. | Armed | `LandNow` |
 | `IMU_FAILURE` | `attitude` invalid | Armed | `Terminated` |
 | `GEOFENCE` | Further than `fence_radius_m` from home, or higher than `fence_altitude_m` above it. Zero disables that limit; both default to zero. | Armed, `position` valid | `Rtl` |
 | `LOSS_OF_CONTROL` | Tilt error (the angle between the estimated and the commanded thrust axis; the heading is not counted, see the amendment) above 45° for 0.5 s, or tilt above 75° for 0.25 s | Armed, not landed | `Terminated` |
@@ -85,6 +85,7 @@ A *reason* is a condition that is currently true. Each maps to an action, someti
 - **GPS loss with a pilot flying.** A pilot in `Position` with valid RC who loses GPS drops to `Altitude` and stays in control (§4.9 rule c). The 30 s landing timer only runs when nobody is flying: Offboard, or another failsafe in force (which includes RC lost). A Hold that is only waiting out its hysteresis does not count; otherwise the lost position would keep the Hold alive after the pilot is back, and land the vehicle under them.
 - **Brain loss.** Only the "no stored mission" branch exists (Hold, then Rtl). Missions stored on the core arrive in M3.
 - **Estimator unhealthy and IMU failure.** With one IMU and one filter there is no lane to switch to. Losing height or heading while attitude still works is "estimator unhealthy" and lands now. Losing attitude is "IMU failure" and is terminal, as DESIGN §4.10 says for single-IMU boards.
+- **A heading containment** ([ADR-0002](0002-estimator.md), amendment of 28 November). When the heading check finds the heading wrong again after its corrections are used up (`EKF_HDG_NMAX`, default 2), the estimator latches the heading invalid until disarm and stops fusing GPS. Velocity and position go with it, so `ESTIMATOR_UNHEALTHY` lands now. That landing flies without GPS on an estimate that can run away: in simulation some contained flights climbed, flew hundreds of metres to kilometres, or lost control (ADR-0002, known limit 7). A brake for it is deferred (below).
 - **Quad motor loss.** A quad cannot fly on three motors. The defined outcome is: the loss-of-control check fires, the event is logged, and the motors stop. A controlled spinning descent is later research.
 - **Energy to get home.** The energy check on Rtl is not implemented yet. `BATTERY_CRITICAL` lands wherever the vehicle is, which bounds the risk.
 
@@ -144,7 +145,7 @@ A refused attempt logs the failing bits. Arming is edge-triggered: an attempt th
 
 ### 7. Events
 
-The core reports discrete events through its outputs: armed, disarmed and why, arming refused, navigation state changed, mode degraded, failsafe reason raised or cleared, failsafe action changed, pilot override, touchdown, home set. Part two added the parameter events: a parameter changed or refused, a load of stored parameters that was not fully understood, and its acknowledgement (ADR-0004). They carry the tick time. The simulator collects them, and the log will store them (M1c part three). "Logged" in DESIGN §4.10 means one of these events.
+The core reports discrete events through its outputs: armed, disarmed and why, arming refused, navigation state changed, mode degraded, failsafe reason raised or cleared, failsafe action changed, pilot override, touchdown, home set. Part two added the parameter events: a parameter changed or refused, a load of stored parameters that was not fully understood, and its acknowledgement (ADR-0004). The heading guard added three ([ADR-0002](0002-estimator.md), amendment of 28 November): `HeadingCorrected` (the heading was corrected; the yaw step and the count), `HeadingContained` (the containment latch above) and `GpsSnapRepeated` (log only). They carry the tick time. The simulator collects them, and the log will store them (M1c part three). "Logged" in DESIGN §4.10 means one of these events.
 
 ## Consequences
 
@@ -160,6 +161,7 @@ The core reports discrete events through its outputs: armed, disarmed and why, a
 - In-flight restart after a core reset (DESIGN §4.16), with the firmware.
 - The energy-to-home check for Rtl.
 - IMU and estimator lanes on the H743.
+- **A brake for `LandNow` after a heading containment**: a GPS-velocity brake and a descent that does not follow a runaway estimate. Today the landing after a containment flies without GPS on the filter's estimate, and in simulation it can climb, fly far, or lose control ([ADR-0002](0002-estimator.md), amendment of 28 November, known limit 7 and deferred item 2).
 - Switch confirmation on every link frame. The supervisor samples the newest frame at 50 Hz, so on a faster link the frames between two runs are not examined. Counting in the input path would examine all of them.
 
 ## Amendment: loss of control is judged on the thrust axis, not on the heading
@@ -193,9 +195,11 @@ Both references judge the thrust axis and neither counts the heading. Ours now j
 A heading estimate that is wrong by a large angle makes the position loop push the wrong way, and nothing in the core detects it, in any mode. The old rule did not guard against it either; it only looked as if it did in one flight. With `EKF_MAG_DECL` at either end of its range (plus or minus π) against a simulated site of declination 0, the heading estimate is turned round by 180°:
 
 - **Offboard, `gust-hold`, run 0, F405** (`oxide-sim scenario gust-hold --param EKF_MAG_DECL=-3.1415927`). Old rule: `LOSS_OF_CONTROL` at 3.58 s, `Terminate`, `Disarmed(Terminated)` 0.54 s after arming, with the vehicle on the ground (highest point 0.01 m). The heading term fired because the commanded heading (0) and the wrongly estimated heading were 180° apart while the vehicle sat on the ground. New rule: the vehicle takes off and flies away; it is terminated by the rule at 35.34 s (`LOSS_OF_CONTROL`, `Terminate`, `Disarmed(Terminated)`), after the flight-away, 886 m out, with the tilt at 75.6° and a touchdown at 2.02 m/s (the largest tilt of the hold window is 69°). The same at plus π. So the new rule does not stop it at arming and the termination comes only once the vehicle is lost. On runs 500 to 504 at 3.14 rad the new rule terminates none of the 10 flights in 40 s (they fly away 478 to 1267 m, tilt up to 83°); the old rule terminated all 10 on the ground at 3.58 s.
-- **Position mode, `rc-loss-position`.** The commanded heading follows the estimate, so the heading error is zero and the old rule saw nothing: the same declination flew away under the old rule too (1377 m out at minus π when the known entry was written on 15 November; 1418 m out on run 0, F405, on today's tree, under either rule). This is the entry already listed as known in `crates/oxide-sim/tests/param_bounds.rs`.
+- **Position mode, `rc-loss-position`.** The commanded heading follows the estimate, so the heading error is zero and the old rule saw nothing: the same declination flew away under the old rule too (1377 m out at minus π when the known entry was written on 15 November; 1418 m out on run 0, F405, on the tree of this amendment, under either rule). This was the entry already listed as known in `crates/oxide-sim/tests/param_bounds.rs` (it has since left that list: see below).
 
-An accident of the heading term is not a protection, and it cannot be kept without keeping the fault this amendment mends: it is the same term that terminated healthy vehicles turning to a new heading. So `EKF_MAG_DECL` at its minimum and maximum on `gust-hold` join that sweep's list of known bounds, each with this reason; the sweep's own rule for a known bound (it must fail on at least one of runs 0 to 19) applies unchanged. The gap is recorded here and not hidden: a vehicle whose heading estimate is wrong is not detected by any rule of this ADR.
+An accident of the heading term is not a protection, and it cannot be kept without keeping the fault this amendment mends: it is the same term that terminated healthy vehicles turning to a new heading. So `EKF_MAG_DECL` at its minimum and maximum on `gust-hold` were added to that sweep's list of known bounds, each with this reason. The gap was recorded here and not hidden: a vehicle whose heading estimate is wrong is not detected by any rule of this ADR.
+
+**What is true now (stage 1 of the heading guard, [ADR-0002](0002-estimator.md), amendment of 28 November).** No rule of this ADR detects a wrong heading still. The estimator now checks its heading against the vehicle's own motion and corrects it; once its corrections are used up (two by default) it contains: the heading is invalid until disarm, so `ESTIMATOR_UNHEALTHY` lands now. With it the four `EKF_MAG_DECL` entries of the bounds sweep (minimum and maximum, `gust-hold` and `rc-loss-position`) no longer fail, and they have left the list of known bounds; the sweep flies them as ordinary bounds. This is measured in simulation only and is not for a real vehicle: a heading wrong by less than about 0.8 rad in a hover is not corrected, and the landing after a containment can fly away (ADR-0002, known limits).
 
 What PX4 does about it (checkout as above, `src/modules/ekf2/EKF/aid_sources/gnss/gps_control.cpp`): a second yaw estimator is fed the GPS velocity (`_yawEstimator.fuseVelocity(vel_xy, vel_accuracy, _control_status.flags.in_air);`, line 388). `isYawFailure()` (lines 521 to 531) is true when that estimate is available and converged (`isYawEmergencyEstimateAvailable()`, lines 506 to 519: its yaw variance below `EKFGSF_yaw_err_max`) and differs from the filter's yaw by more than 25° (`fabsf(yaw_error) > math::radians(25.f)`, line 530; the variance is compared with the square of `EKFGSF_yaw_err_max`, line 517). In the air, with no GNSS fault flagged and a velocity or position fusion failure timed out (lines 110 to 119), it is used at line 120 to reset the heading to the estimate (`tryYawEmergencyReset()`, lines 402 to 409: "A rapid reset to the yaw emergency estimate is performed if horizontal velocity innovation checks continuously fails while the difference between the yaw emergency estimator and the yaw estimate is large. This enables recovery from a bad yaw estimate."). That is a recovery inside the estimator, not a flight termination.
 
@@ -207,7 +211,7 @@ The review found one flight in which the old heading term stopped a vehicle that
 
 - A reaction to a heading error that persists, if one is wanted (a vehicle that cannot turn, for example on a lost yaw authority: see the flight above). Today such a vehicle is terminated only once its tilt goes, and in one flight of 40 not at all within 40 s.
 - A limit on the speed of the heading target (see above).
-- **A guard for a heading estimate that disagrees with the vehicle's own motion**, for example the GPS velocity against the predicted acceleration, which is how PX4 recovers a wrong heading (see the gap above). Nothing detects it today, in any mode. Also listed in [ADR-0002](0002-estimator.md)'s deferred list.
+- **A guard for a heading estimate that disagrees with the vehicle's own motion**, for example the GPS velocity against the predicted acceleration, which is how PX4 recovers a wrong heading (see the gap above). Stage 1 is built, in simulation only ([ADR-0002](0002-estimator.md), amendment of 28 November); what is left is that amendment's deferred list.
 
 ### Measurements
 

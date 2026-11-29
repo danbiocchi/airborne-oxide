@@ -160,6 +160,10 @@ pub struct Ekf<T> {
     pub p: Cov<T>,
     prm: Prm<T>,
     faults: u32,
+    /// Horizontal part (north, east) of the world-frame velocity change the
+    /// last `predict` integrated, m/s: `R(q) (dvel - ba dt)`. Zero when the
+    /// last delta was unusable. Read-only for the heading check.
+    dvw_ne: [T; 2],
 }
 
 /// True for a finite, strictly positive value (false for NaN).
@@ -239,6 +243,7 @@ impl<T: Real> Ekf<T> {
             p: prm.initial_cov(),
             prm,
             faults: 0,
+            dvw_ne: [T::ZERO; 2],
         }
     }
 
@@ -249,7 +254,7 @@ impl<T: Real> Ekf<T> {
 
     /// Propagates the nominal state over one IMU delta and returns it with
     /// the error-state transition matrix. `None` if the delta is unusable.
-    fn transition(&self, d: &ImuDelta<T>) -> Option<(NominalState<T>, Cov<T>)> {
+    fn transition(&self, d: &ImuDelta<T>) -> Option<(NominalState<T>, Cov<T>, Vec3<T>)> {
         let dt = d.dt;
         if !pos(dt) || !d.dang.is_finite() || !d.dvel.is_finite() {
             return None;
@@ -287,15 +292,23 @@ impl<T: Real> Ekf<T> {
             bg: self.x.bg,
             ba: self.x.ba,
         };
-        Some((next, f))
+        Some((next, f, dvw))
+    }
+
+    /// The horizontal (north, east) world-frame velocity change the last
+    /// [`Ekf::predict`] integrated, m/s (zero if that delta was unusable).
+    pub fn last_dvw_ne(&self) -> [T; 2] {
+        self.dvw_ne
     }
 
     /// Time update with one IMU delta. Ignored when `dt <= 0` or anything is
     /// not finite.
     pub fn predict(&mut self, d: &ImuDelta<T>) {
-        let Some((next, f)) = self.transition(d) else {
+        let Some((next, f, dvw)) = self.transition(d) else {
+            self.dvw_ne = [T::ZERO; 2];
             return;
         };
+        self.dvw_ne = [dvw.x, dvw.y];
         let dt = d.dt;
         let mut p = f.mul(&self.p).mul(&f.transpose());
         let sq = |x: T| x * x;
@@ -533,6 +546,15 @@ impl<T: Real> Ekf<T> {
         self.fuse_scalar(&h, nu, sigma_rad, gate)
     }
 
+    /// The heading innovation `ν` of a body-frame field at the current
+    /// state, as `fuse_mag_heading` would form it (the heading the reading
+    /// implies minus the filter's yaw, wrapped). Reads only. `None` when
+    /// the geometry is unusable.
+    pub fn heading_innovation(&self, mag_body: Vec3<T>) -> Option<T> {
+        let (nu, _) = self.heading_model(mag_body)?;
+        nu.is_finite().then_some(nu)
+    }
+
     /// The heading the magnetometer implies given the current tilt: the
     /// current yaw plus the heading innovation. `None` when the geometry is
     /// unusable.
@@ -586,6 +608,37 @@ impl<T: Real> Ekf<T> {
         self.x.v = v;
         self.reset_cov(&[IV, IV + 1, IV + 2], sigma_mps);
         delta
+    }
+
+    /// Sets the roll and pitch error variances (`ITH`, `ITH + 1`) back to
+    /// their initial value and zeroes their cross-covariances: the heading
+    /// check's correction does this so that the GPS velocity can undo within
+    /// seconds the tilt error a wrong heading forced into the filter.
+    pub fn reset_tilt_variance(&mut self) {
+        let sigma = self.prm.init_tilt;
+        self.reset_cov(&[ITH, ITH + 1], sigma);
+    }
+
+    /// Adds `dpsi` (rad) to the declination the heading model uses, with its
+    /// cosine and sine. After the heading was turned by `yaw_step` the
+    /// reading that had innovation `nu` has innovation `nu - yaw_step`, so
+    /// the estimator shifts by `yaw_step - nu` to re-reference the
+    /// magnetometer to the corrected heading (the shift is the yaw step
+    /// itself only where `nu` was zero). The parameter `EKF_MAG_DECL` is not touched. A value that
+    /// is not finite is ignored.
+    pub fn shift_declination(&mut self, dpsi: T) {
+        if !dpsi.is_finite() {
+            return;
+        }
+        let d = wrap_pi(self.prm.declination + dpsi);
+        self.prm.declination = d;
+        self.prm.decl_cos = d.cos();
+        self.prm.decl_sin = d.sin();
+    }
+
+    /// The declination the heading model uses now, rad.
+    pub fn declination(&self) -> T {
+        self.prm.declination
     }
 
     fn reset_cov(&mut self, idx: &[usize], sigma: T) {
@@ -718,7 +771,7 @@ mod tests {
             ekf.x.ba = rng.vec(0.2);
             // Rates up to 5 rad/s per axis, specific force up to ~30 m/s².
             let d = delta::<f64>(0.004, rng.vec(5.0) * 0.004, rng.vec(17.0) * 0.004);
-            let (_, f) = ekf.transition(&d).unwrap();
+            let (_, f, _) = ekf.transition(&d).unwrap();
             for j in 0..N_ERR {
                 let mut dx = [0.0; N_ERR];
                 dx[j] = eps;
@@ -731,8 +784,8 @@ mod tests {
                     x: injected(&ekf.x, &dx),
                     ..ekf
                 };
-                let (np, _) = xp.transition(&d).unwrap();
-                let (nm, _) = xm.transition(&d).unwrap();
+                let (np, _, _) = xp.transition(&d).unwrap();
+                let (nm, _, _) = xm.transition(&d).unwrap();
                 let col = err_vec(&np, &nm, 2.0 * eps);
                 for (i, c) in col.iter().enumerate() {
                     let fij = f.get(i, j);
@@ -1271,6 +1324,46 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The heading guard's declination shift: a filter built with
+    /// declination 0 and then shifted by `d` has the heading model of a filter
+    /// built with `d` (the innovation and the whole of `H`, whose entries
+    /// carry the cosine and sine of the declination), and the shift adds up
+    /// and wraps.
+    #[test]
+    fn a_shifted_declination_is_the_declination_built_in() {
+        let mut rng = Lcg(11);
+        for d in [0.4_f64, -1.2, 2.9, -3.0] {
+            let at = |decl: f64| EkfParams {
+                mag_declination_rad: decl as f32,
+                ..EkfParams::default()
+            };
+            let q = Quat::from_euler(0.2, -0.3, 0.9);
+            let mut shifted = Ekf::<f64>::new(&at(0.0), q);
+            shifted.shift_declination(d);
+            let built = Ekf::<f64>::new(&at(d), q);
+            // The f32 parameter rounds `d`: compare against that value.
+            let d = f64::from(at(d).mag_declination_rad);
+            assert!((shifted.declination() - wrap_pi(d)).abs() < 1e-6, "{d}");
+            for _ in 0..10 {
+                let m = Vec3::new(rng.range(20.0, 30.0), rng.range(-10.0, 10.0), 20.0);
+                let (n1, h1) = shifted.heading_model(m).unwrap();
+                let (n2, h2) = built.heading_model(m).unwrap();
+                assert!(wrap_pi(n1 - n2).abs() < 1e-6, "decl {d}: {n1} against {n2}");
+                for k in 0..3 {
+                    assert!((h1[k].1 - h2[k].1).abs() < 1e-6, "decl {d}: H[{k}]");
+                }
+            }
+        }
+        // Shifts add up and wrap into (-pi, pi].
+        let mut e = Ekf::<f64>::new(&EkfParams::default(), Quat::identity());
+        e.shift_declination(2.0);
+        e.shift_declination(2.0);
+        assert!((e.declination() - (4.0 - 2.0 * core::f64::consts::PI)).abs() < 1e-9);
+        // A shift that is not finite changes nothing.
+        e.shift_declination(f64::NAN);
+        assert!((e.declination() - (4.0 - 2.0 * core::f64::consts::PI)).abs() < 1e-9);
     }
 
     /// At a consistent field (ν = 0) H equals the exact first-order

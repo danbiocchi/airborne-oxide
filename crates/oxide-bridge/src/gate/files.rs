@@ -194,6 +194,10 @@ pub const SCENARIO_FILES: &[(&str, &str)] = &[
         include_str!("../../../../scenarios/setpoint-gap.toml"),
     ),
     (
+        "wrong-heading-position",
+        include_str!("../../../../scenarios/wrong-heading-position.toml"),
+    ),
+    (
         "yaw-step-large",
         include_str!("../../../../scenarios/yaw-step-large.toml"),
     ),

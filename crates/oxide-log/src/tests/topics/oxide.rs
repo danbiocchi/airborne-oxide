@@ -12,6 +12,7 @@ use crate::topics::{
     OXIDE_STATUS, bits, decode_event, event_fields,
 };
 use oxide_core::config::EstimatorSource;
+use oxide_core::estimator::heading_check::{HeadingFit, HeadingGuard};
 use oxide_core::io::{
     Action, DisarmReason, EstimatorStatus, Event, EventKind, FlightMode, NavState, PrearmFlags,
     Reasons, Status, Validity,
@@ -60,6 +61,12 @@ pub(super) fn all_samples() -> Vec<Vec<u8>> {
             },
             true,
             Vec3::new(0.1, 0.2, 0.3),
+            &HeadingFit::default(),
+            &HeadingGuard {
+                corrections: 1,
+                contained: true,
+                shift_rad: -0.75,
+            },
         )
     });
     let e = Event {
@@ -305,8 +312,35 @@ fn oxide_estimator_table() {
         rejected: 70_000,
         resets: 4_000_000_000,
     };
+    let guard = HeadingGuard {
+        corrections: 2,
+        contained: true,
+        shift_rad: -1.5,
+    };
+    let fit = HeadingFit {
+        seq: 7,
+        t_us: 5_000_000_001,
+        used: true,
+        eps: 1.5,
+        sigma: 0.25,
+        sa: 4.0,
+        kappa: 1.25,
+        rho: 0.125,
+        stat: 4.75,
+        streak: 3,
+        verdict: 1,
+        vel_ratio: 0.5,
+    };
     let f = one_record(&OXIDE_ESTIMATOR, |w| {
-        topics::oxide_estimator(w, Micros(55), &e, true, Vec3::new(0.5, -1.5, 2.0))
+        topics::oxide_estimator(
+            w,
+            Micros(55),
+            &e,
+            true,
+            Vec3::new(0.5, -1.5, 2.0),
+            &fit,
+            &guard,
+        )
     });
     let r = f.records("oxide_estimator").next().unwrap();
     ints(
@@ -318,6 +352,13 @@ fn oxide_estimator_table() {
             ("aligned", 1),
             ("gps_aiding", 0),
             ("has_estimate", 1),
+            ("fit_verdict", 1),
+            ("fit_seq", 7),
+            ("fit_t", 5_000_000_001),
+            ("fit_streak", 3),
+            ("fit_used", 1),
+            ("hdg_corrections", 2),
+            ("hdg_contained", 1),
         ],
     );
     floats(
@@ -326,9 +367,18 @@ fn oxide_estimator_table() {
             ("gyro_filtered[0]", 0.5),
             ("gyro_filtered[1]", -1.5),
             ("gyro_filtered[2]", 2.0),
+            ("fit_eps", 1.5),
+            ("fit_sigma", 0.25),
+            ("fit_sa", 4.0),
+            ("fit_kappa", 1.25),
+            ("fit_rho", 0.125),
+            ("fit_stat", 4.75),
+            ("fit_vel_ratio", 0.5),
+            ("hdg_shift", -1.5),
         ],
     );
-    assert_eq!(r.raw().len(), 31);
+    // 31 bytes before the heading fit was added, 74 before the guard's state.
+    assert_eq!(r.raw().len(), 80);
 }
 
 #[test]
@@ -389,9 +439,12 @@ fn variant_index(k: &EventKind) -> usize {
         EventKind::ParamLoadFault(_) => 13,
         EventKind::ParamLoadRecovered(_) => 14,
         EventKind::ParamFaultAcked => 15,
+        EventKind::HeadingCorrected { .. } => 16,
+        EventKind::HeadingContained => 17,
+        EventKind::GpsSnapRepeated => 18,
     }
 }
-const VARIANTS: usize = 16;
+const VARIANTS: usize = 19;
 
 const NAVS: [NavState; 10] = [
     NavState::Disarmed,
@@ -561,6 +614,15 @@ fn events() -> Vec<Event> {
         kinds.push(EventKind::ParamLoadFault(rep));
         kinds.push(EventKind::ParamLoadRecovered(rep));
     }
+    for angle_mrad in [i16::MIN, -3142, -1, 0, 1, 1000, 3142, i16::MAX] {
+        for count in [0_u8, 1, 2, 5, u8::MAX] {
+            kinds.push(EventKind::HeadingCorrected { angle_mrad, count });
+        }
+    }
+    kinds.push(EventKind::HeadingContained);
+    kinds.push(EventKind::HeadingContained);
+    kinds.push(EventKind::GpsSnapRepeated);
+    kinds.push(EventKind::GpsSnapRepeated);
     let times = [0_u64, 1, 123_456_789, 4_294_967_296, u64::MAX];
     kinds
         .into_iter()
@@ -678,7 +740,7 @@ fn base(kind: EventKind) -> EventFields {
 #[test]
 fn every_other_code_is_refused_by_the_decoder() {
     // Event kinds.
-    for k in 16..=255_u8 {
+    for k in 19..=255_u8 {
         let fields = EventFields {
             kind: k,
             ..base(EventKind::Armed)

@@ -1,0 +1,3545 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name = "heading-turn-circle"
+about = "Heading guard test data: a 12 m circle at 8 m/s for 70 s with the nose along the path, sustained horizontal acceleration on a healthy heading that the guard must leave alone."
+airframe = "quad-x-5in"
+duration_s = 80.0
+
+[sim]
+sensors = "realistic"
+estimator = "ekf"
+
+[sim.links]
+gcs = false
+brain = true
+rc_failsafe_delay_us = 1000000
+
+[wind]
+kind = "calm"
+
+[pilot]
+arm_at_s = 3.0
+
+[[pilot.mode]]
+t = 0.0
+switch = "offboard"
+
+[[pilot.setpoint]]
+t = 0.000
+position = [0.000, 0.000, 0.000]
+yaw = 0.000
+
+[[pilot.setpoint]]
+t = 4.000
+position = [0.000, 0.000, 5.000]
+yaw = 0.000
+
+[[pilot.setpoint]]
+t = 6.000
+position = [12.000, 0.000, 5.000]
+yaw = 0.000
+
+[[pilot.setpoint]]
+t = 8.000
+position = [12.000, 0.000, 5.000]
+yaw = 1.571
+
+[[pilot.setpoint]]
+t = 8.100
+position = [11.973, 0.799, 5.000]
+yaw = 1.637
+
+[[pilot.setpoint]]
+t = 8.200
+position = [11.893, 1.595, 5.000]
+yaw = 1.704
+
+[[pilot.setpoint]]
+t = 8.300
+position = [11.761, 2.384, 5.000]
+yaw = 1.771
+
+[[pilot.setpoint]]
+t = 8.400
+position = [11.576, 3.162, 5.000]
+yaw = 1.837
+
+[[pilot.setpoint]]
+t = 8.500
+position = [11.339, 3.926, 5.000]
+yaw = 1.904
+
+[[pilot.setpoint]]
+t = 8.600
+position = [11.053, 4.673, 5.000]
+yaw = 1.971
+
+[[pilot.setpoint]]
+t = 8.700
+position = [10.717, 5.399, 5.000]
+yaw = 2.037
+
+[[pilot.setpoint]]
+t = 8.800
+position = [10.333, 6.101, 5.000]
+yaw = 2.104
+
+[[pilot.setpoint]]
+t = 8.900
+position = [9.904, 6.776, 5.000]
+yaw = 2.171
+
+[[pilot.setpoint]]
+t = 9.000
+position = [9.431, 7.420, 5.000]
+yaw = 2.237
+
+[[pilot.setpoint]]
+t = 9.100
+position = [8.915, 8.032, 5.000]
+yaw = 2.304
+
+[[pilot.setpoint]]
+t = 9.200
+position = [8.360, 8.608, 5.000]
+yaw = 2.371
+
+[[pilot.setpoint]]
+t = 9.300
+position = [7.768, 9.146, 5.000]
+yaw = 2.437
+
+[[pilot.setpoint]]
+t = 9.400
+position = [7.142, 9.643, 5.000]
+yaw = 2.504
+
+[[pilot.setpoint]]
+t = 9.500
+position = [6.484, 10.098, 5.000]
+yaw = 2.571
+
+[[pilot.setpoint]]
+t = 9.600
+position = [5.797, 10.507, 5.000]
+yaw = 2.637
+
+[[pilot.setpoint]]
+t = 9.700
+position = [5.084, 10.870, 5.000]
+yaw = 2.704
+
+[[pilot.setpoint]]
+t = 9.800
+position = [4.348, 11.184, 5.000]
+yaw = 2.771
+
+[[pilot.setpoint]]
+t = 9.900
+position = [3.594, 11.449, 5.000]
+yaw = 2.837
+
+[[pilot.setpoint]]
+t = 10.000
+position = [2.823, 11.663, 5.000]
+yaw = 2.904
+
+[[pilot.setpoint]]
+t = 10.100
+position = [2.040, 11.825, 5.000]
+yaw = 2.971
+
+[[pilot.setpoint]]
+t = 10.200
+position = [1.247, 11.935, 5.000]
+yaw = 3.037
+
+[[pilot.setpoint]]
+t = 10.300
+position = [0.449, 11.992, 5.000]
+yaw = 3.104
+
+[[pilot.setpoint]]
+t = 10.400
+position = [-0.350, 11.995, 5.000]
+yaw = -3.112
+
+[[pilot.setpoint]]
+t = 10.500
+position = [-1.149, 11.945, 5.000]
+yaw = -3.046
+
+[[pilot.setpoint]]
+t = 10.600
+position = [-1.942, 11.842, 5.000]
+yaw = -2.979
+
+[[pilot.setpoint]]
+t = 10.700
+position = [-2.726, 11.686, 5.000]
+yaw = -2.912
+
+[[pilot.setpoint]]
+t = 10.800
+position = [-3.499, 11.479, 5.000]
+yaw = -2.846
+
+[[pilot.setpoint]]
+t = 10.900
+position = [-4.256, 11.220, 5.000]
+yaw = -2.779
+
+[[pilot.setpoint]]
+t = 11.000
+position = [-4.994, 10.912, 5.000]
+yaw = -2.712
+
+[[pilot.setpoint]]
+t = 11.100
+position = [-5.710, 10.555, 5.000]
+yaw = -2.646
+
+[[pilot.setpoint]]
+t = 11.200
+position = [-6.400, 10.151, 5.000]
+yaw = -2.579
+
+[[pilot.setpoint]]
+t = 11.300
+position = [-7.062, 9.702, 5.000]
+yaw = -2.512
+
+[[pilot.setpoint]]
+t = 11.400
+position = [-7.693, 9.210, 5.000]
+yaw = -2.446
+
+[[pilot.setpoint]]
+t = 11.500
+position = [-8.289, 8.677, 5.000]
+yaw = -2.379
+
+[[pilot.setpoint]]
+t = 11.600
+position = [-8.849, 8.106, 5.000]
+yaw = -2.312
+
+[[pilot.setpoint]]
+t = 11.700
+position = [-9.369, 7.498, 5.000]
+yaw = -2.246
+
+[[pilot.setpoint]]
+t = 11.800
+position = [-9.848, 6.857, 5.000]
+yaw = -2.179
+
+[[pilot.setpoint]]
+t = 11.900
+position = [-10.283, 6.186, 5.000]
+yaw = -2.112
+
+[[pilot.setpoint]]
+t = 12.000
+position = [-10.672, 5.487, 5.000]
+yaw = -2.046
+
+[[pilot.setpoint]]
+t = 12.100
+position = [-11.014, 4.764, 5.000]
+yaw = -1.979
+
+[[pilot.setpoint]]
+t = 12.200
+position = [-11.307, 4.020, 5.000]
+yaw = -1.912
+
+[[pilot.setpoint]]
+t = 12.300
+position = [-11.549, 3.258, 5.000]
+yaw = -1.846
+
+[[pilot.setpoint]]
+t = 12.400
+position = [-11.741, 2.481, 5.000]
+yaw = -1.779
+
+[[pilot.setpoint]]
+t = 12.500
+position = [-11.880, 1.693, 5.000]
+yaw = -1.712
+
+[[pilot.setpoint]]
+t = 12.600
+position = [-11.966, 0.898, 5.000]
+yaw = -1.646
+
+[[pilot.setpoint]]
+t = 12.700
+position = [-12.000, 0.099, 5.000]
+yaw = -1.579
+
+[[pilot.setpoint]]
+t = 12.800
+position = [-11.980, -0.700, 5.000]
+yaw = -1.512
+
+[[pilot.setpoint]]
+t = 12.900
+position = [-11.906, -1.497, 5.000]
+yaw = -1.446
+
+[[pilot.setpoint]]
+t = 13.000
+position = [-11.780, -2.287, 5.000]
+yaw = -1.379
+
+[[pilot.setpoint]]
+t = 13.100
+position = [-11.602, -3.066, 5.000]
+yaw = -1.312
+
+[[pilot.setpoint]]
+t = 13.200
+position = [-11.372, -3.833, 5.000]
+yaw = -1.246
+
+[[pilot.setpoint]]
+t = 13.300
+position = [-11.091, -4.582, 5.000]
+yaw = -1.179
+
+[[pilot.setpoint]]
+t = 13.400
+position = [-10.761, -5.310, 5.000]
+yaw = -1.112
+
+[[pilot.setpoint]]
+t = 13.500
+position = [-10.383, -6.015, 5.000]
+yaw = -1.046
+
+[[pilot.setpoint]]
+t = 13.600
+position = [-9.960, -6.694, 5.000]
+yaw = -0.979
+
+[[pilot.setpoint]]
+t = 13.700
+position = [-9.492, -7.342, 5.000]
+yaw = -0.912
+
+[[pilot.setpoint]]
+t = 13.800
+position = [-8.981, -7.958, 5.000]
+yaw = -0.846
+
+[[pilot.setpoint]]
+t = 13.900
+position = [-8.431, -8.539, 5.000]
+yaw = -0.779
+
+[[pilot.setpoint]]
+t = 14.000
+position = [-7.844, -9.082, 5.000]
+yaw = -0.712
+
+[[pilot.setpoint]]
+t = 14.100
+position = [-7.221, -9.584, 5.000]
+yaw = -0.646
+
+[[pilot.setpoint]]
+t = 14.200
+position = [-6.567, -10.044, 5.000]
+yaw = -0.579
+
+[[pilot.setpoint]]
+t = 14.300
+position = [-5.883, -10.459, 5.000]
+yaw = -0.512
+
+[[pilot.setpoint]]
+t = 14.400
+position = [-5.173, -10.828, 5.000]
+yaw = -0.446
+
+[[pilot.setpoint]]
+t = 14.500
+position = [-4.441, -11.148, 5.000]
+yaw = -0.379
+
+[[pilot.setpoint]]
+t = 14.600
+position = [-3.688, -11.419, 5.000]
+yaw = -0.312
+
+[[pilot.setpoint]]
+t = 14.700
+position = [-2.919, -11.640, 5.000]
+yaw = -0.246
+
+[[pilot.setpoint]]
+t = 14.800
+position = [-2.137, -11.808, 5.000]
+yaw = -0.179
+
+[[pilot.setpoint]]
+t = 14.900
+position = [-1.346, -11.924, 5.000]
+yaw = -0.112
+
+[[pilot.setpoint]]
+t = 15.000
+position = [-0.548, -11.987, 5.000]
+yaw = -0.046
+
+[[pilot.setpoint]]
+t = 15.100
+position = [0.251, -11.997, 5.000]
+yaw = 0.021
+
+[[pilot.setpoint]]
+t = 15.200
+position = [1.050, -11.954, 5.000]
+yaw = 0.088
+
+[[pilot.setpoint]]
+t = 15.300
+position = [1.844, -11.857, 5.000]
+yaw = 0.154
+
+[[pilot.setpoint]]
+t = 15.400
+position = [2.630, -11.708, 5.000]
+yaw = 0.221
+
+[[pilot.setpoint]]
+t = 15.500
+position = [3.404, -11.507, 5.000]
+yaw = 0.288
+
+[[pilot.setpoint]]
+t = 15.600
+position = [4.163, -11.255, 5.000]
+yaw = 0.354
+
+[[pilot.setpoint]]
+t = 15.700
+position = [4.903, -10.952, 5.000]
+yaw = 0.421
+
+[[pilot.setpoint]]
+t = 15.800
+position = [5.622, -10.601, 5.000]
+yaw = 0.488
+
+[[pilot.setpoint]]
+t = 15.900
+position = [6.316, -10.203, 5.000]
+yaw = 0.554
+
+[[pilot.setpoint]]
+t = 16.000
+position = [6.982, -9.760, 5.000]
+yaw = 0.621
+
+[[pilot.setpoint]]
+t = 16.100
+position = [7.616, -9.273, 5.000]
+yaw = 0.688
+
+[[pilot.setpoint]]
+t = 16.200
+position = [8.217, -8.745, 5.000]
+yaw = 0.754
+
+[[pilot.setpoint]]
+t = 16.300
+position = [8.781, -8.178, 5.000]
+yaw = 0.821
+
+[[pilot.setpoint]]
+t = 16.400
+position = [9.307, -7.575, 5.000]
+yaw = 0.888
+
+[[pilot.setpoint]]
+t = 16.500
+position = [9.791, -6.938, 5.000]
+yaw = 0.954
+
+[[pilot.setpoint]]
+t = 16.600
+position = [10.231, -6.271, 5.000]
+yaw = 1.021
+
+[[pilot.setpoint]]
+t = 16.700
+position = [10.626, -5.575, 5.000]
+yaw = 1.088
+
+[[pilot.setpoint]]
+t = 16.800
+position = [10.974, -4.855, 5.000]
+yaw = 1.154
+
+[[pilot.setpoint]]
+t = 16.900
+position = [11.273, -4.113, 5.000]
+yaw = 1.221
+
+[[pilot.setpoint]]
+t = 17.000
+position = [11.522, -3.353, 5.000]
+yaw = 1.288
+
+[[pilot.setpoint]]
+t = 17.100
+position = [11.720, -2.578, 5.000]
+yaw = 1.354
+
+[[pilot.setpoint]]
+t = 17.200
+position = [11.866, -1.792, 5.000]
+yaw = 1.421
+
+[[pilot.setpoint]]
+t = 17.300
+position = [11.959, -0.997, 5.000]
+yaw = 1.488
+
+[[pilot.setpoint]]
+t = 17.400
+position = [11.998, -0.198, 5.000]
+yaw = 1.554
+
+[[pilot.setpoint]]
+t = 17.500
+position = [11.985, 0.602, 5.000]
+yaw = 1.621
+
+[[pilot.setpoint]]
+t = 17.600
+position = [11.918, 1.399, 5.000]
+yaw = 1.688
+
+[[pilot.setpoint]]
+t = 17.700
+position = [11.799, 2.189, 5.000]
+yaw = 1.754
+
+[[pilot.setpoint]]
+t = 17.800
+position = [11.627, 2.971, 5.000]
+yaw = 1.821
+
+[[pilot.setpoint]]
+t = 17.900
+position = [11.403, 3.738, 5.000]
+yaw = 1.888
+
+[[pilot.setpoint]]
+t = 18.000
+position = [11.128, 4.490, 5.000]
+yaw = 1.954
+
+[[pilot.setpoint]]
+t = 18.100
+position = [10.805, 5.221, 5.000]
+yaw = 2.021
+
+[[pilot.setpoint]]
+t = 18.200
+position = [10.433, 5.929, 5.000]
+yaw = 2.088
+
+[[pilot.setpoint]]
+t = 18.300
+position = [10.015, 6.611, 5.000]
+yaw = 2.154
+
+[[pilot.setpoint]]
+t = 18.400
+position = [9.552, 7.264, 5.000]
+yaw = 2.221
+
+[[pilot.setpoint]]
+t = 18.500
+position = [9.047, 7.884, 5.000]
+yaw = 2.288
+
+[[pilot.setpoint]]
+t = 18.600
+position = [8.502, 8.469, 5.000]
+yaw = 2.354
+
+[[pilot.setpoint]]
+t = 18.700
+position = [7.918, 9.017, 5.000]
+yaw = 2.421
+
+[[pilot.setpoint]]
+t = 18.800
+position = [7.300, 9.524, 5.000]
+yaw = 2.488
+
+[[pilot.setpoint]]
+t = 18.900
+position = [6.650, 9.989, 5.000]
+yaw = 2.554
+
+[[pilot.setpoint]]
+t = 19.000
+position = [5.969, 10.410, 5.000]
+yaw = 2.621
+
+[[pilot.setpoint]]
+t = 19.100
+position = [5.263, 10.784, 5.000]
+yaw = 2.688
+
+[[pilot.setpoint]]
+t = 19.200
+position = [4.532, 11.111, 5.000]
+yaw = 2.754
+
+[[pilot.setpoint]]
+t = 19.300
+position = [3.782, 11.388, 5.000]
+yaw = 2.821
+
+[[pilot.setpoint]]
+t = 19.400
+position = [3.015, 11.615, 5.000]
+yaw = 2.888
+
+[[pilot.setpoint]]
+t = 19.500
+position = [2.235, 11.790, 5.000]
+yaw = 2.954
+
+[[pilot.setpoint]]
+t = 19.600
+position = [1.444, 11.913, 5.000]
+yaw = 3.021
+
+[[pilot.setpoint]]
+t = 19.700
+position = [0.647, 11.983, 5.000]
+yaw = 3.088
+
+[[pilot.setpoint]]
+t = 19.800
+position = [-0.152, 11.999, 5.000]
+yaw = -3.129
+
+[[pilot.setpoint]]
+t = 19.900
+position = [-0.951, 11.962, 5.000]
+yaw = -3.062
+
+[[pilot.setpoint]]
+t = 20.000
+position = [-1.746, 11.872, 5.000]
+yaw = -2.996
+
+[[pilot.setpoint]]
+t = 20.100
+position = [-2.533, 11.730, 5.000]
+yaw = -2.929
+
+[[pilot.setpoint]]
+t = 20.200
+position = [-3.309, 11.535, 5.000]
+yaw = -2.862
+
+[[pilot.setpoint]]
+t = 20.300
+position = [-4.070, 11.289, 5.000]
+yaw = -2.796
+
+[[pilot.setpoint]]
+t = 20.400
+position = [-4.813, 10.993, 5.000]
+yaw = -2.729
+
+[[pilot.setpoint]]
+t = 20.500
+position = [-5.534, 10.648, 5.000]
+yaw = -2.662
+
+[[pilot.setpoint]]
+t = 20.600
+position = [-6.231, 10.255, 5.000]
+yaw = -2.596
+
+[[pilot.setpoint]]
+t = 20.700
+position = [-6.901, 9.817, 5.000]
+yaw = -2.529
+
+[[pilot.setpoint]]
+t = 20.800
+position = [-7.539, 9.336, 5.000]
+yaw = -2.462
+
+[[pilot.setpoint]]
+t = 20.900
+position = [-8.145, 8.813, 5.000]
+yaw = -2.396
+
+[[pilot.setpoint]]
+t = 21.000
+position = [-8.714, 8.251, 5.000]
+yaw = -2.329
+
+[[pilot.setpoint]]
+t = 21.100
+position = [-9.244, 7.652, 5.000]
+yaw = -2.262
+
+[[pilot.setpoint]]
+t = 21.200
+position = [-9.733, 7.019, 5.000]
+yaw = -2.196
+
+[[pilot.setpoint]]
+t = 21.300
+position = [-10.179, 6.355, 5.000]
+yaw = -2.129
+
+[[pilot.setpoint]]
+t = 21.400
+position = [-10.580, 5.663, 5.000]
+yaw = -2.062
+
+[[pilot.setpoint]]
+t = 21.500
+position = [-10.934, 4.945, 5.000]
+yaw = -1.996
+
+[[pilot.setpoint]]
+t = 21.600
+position = [-11.239, 4.206, 5.000]
+yaw = -1.929
+
+[[pilot.setpoint]]
+t = 21.700
+position = [-11.494, 3.448, 5.000]
+yaw = -1.862
+
+[[pilot.setpoint]]
+t = 21.800
+position = [-11.698, 2.675, 5.000]
+yaw = -1.796
+
+[[pilot.setpoint]]
+t = 21.900
+position = [-11.850, 1.889, 5.000]
+yaw = -1.729
+
+[[pilot.setpoint]]
+t = 22.000
+position = [-11.950, 1.096, 5.000]
+yaw = -1.662
+
+[[pilot.setpoint]]
+t = 22.100
+position = [-11.996, 0.297, 5.000]
+yaw = -1.596
+
+[[pilot.setpoint]]
+t = 22.200
+position = [-11.989, -0.503, 5.000]
+yaw = -1.529
+
+[[pilot.setpoint]]
+t = 22.300
+position = [-11.929, -1.300, 5.000]
+yaw = -1.462
+
+[[pilot.setpoint]]
+t = 22.400
+position = [-11.816, -2.092, 5.000]
+yaw = -1.396
+
+[[pilot.setpoint]]
+t = 22.500
+position = [-11.651, -2.874, 5.000]
+yaw = -1.329
+
+[[pilot.setpoint]]
+t = 22.600
+position = [-11.433, -3.644, 5.000]
+yaw = -1.262
+
+[[pilot.setpoint]]
+t = 22.700
+position = [-11.165, -4.398, 5.000]
+yaw = -1.196
+
+[[pilot.setpoint]]
+t = 22.800
+position = [-10.847, -5.132, 5.000]
+yaw = -1.129
+
+[[pilot.setpoint]]
+t = 22.900
+position = [-10.481, -5.843, 5.000]
+yaw = -1.062
+
+[[pilot.setpoint]]
+t = 23.000
+position = [-10.069, -6.528, 5.000]
+yaw = -0.996
+
+[[pilot.setpoint]]
+t = 23.100
+position = [-9.612, -7.185, 5.000]
+yaw = -0.929
+
+[[pilot.setpoint]]
+t = 23.200
+position = [-9.112, -7.809, 5.000]
+yaw = -0.862
+
+[[pilot.setpoint]]
+t = 23.300
+position = [-8.571, -8.398, 5.000]
+yaw = -0.796
+
+[[pilot.setpoint]]
+t = 23.400
+position = [-7.993, -8.951, 5.000]
+yaw = -0.729
+
+[[pilot.setpoint]]
+t = 23.500
+position = [-7.379, -9.463, 5.000]
+yaw = -0.662
+
+[[pilot.setpoint]]
+t = 23.600
+position = [-6.732, -9.934, 5.000]
+yaw = -0.596
+
+[[pilot.setpoint]]
+t = 23.700
+position = [-6.055, -10.360, 5.000]
+yaw = -0.529
+
+[[pilot.setpoint]]
+t = 23.800
+position = [-5.351, -10.741, 5.000]
+yaw = -0.462
+
+[[pilot.setpoint]]
+t = 23.900
+position = [-4.624, -11.073, 5.000]
+yaw = -0.396
+
+[[pilot.setpoint]]
+t = 24.000
+position = [-3.876, -11.357, 5.000]
+yaw = -0.329
+
+[[pilot.setpoint]]
+t = 24.100
+position = [-3.111, -11.590, 5.000]
+yaw = -0.262
+
+[[pilot.setpoint]]
+t = 24.200
+position = [-2.332, -11.771, 5.000]
+yaw = -0.196
+
+[[pilot.setpoint]]
+t = 24.300
+position = [-1.543, -11.900, 5.000]
+yaw = -0.129
+
+[[pilot.setpoint]]
+t = 24.400
+position = [-0.746, -11.977, 5.000]
+yaw = -0.062
+
+[[pilot.setpoint]]
+t = 24.500
+position = [0.053, -12.000, 5.000]
+yaw = 0.004
+
+[[pilot.setpoint]]
+t = 24.600
+position = [0.852, -11.970, 5.000]
+yaw = 0.071
+
+[[pilot.setpoint]]
+t = 24.700
+position = [1.648, -11.886, 5.000]
+yaw = 0.138
+
+[[pilot.setpoint]]
+t = 24.800
+position = [2.436, -11.750, 5.000]
+yaw = 0.204
+
+[[pilot.setpoint]]
+t = 24.900
+position = [3.213, -11.562, 5.000]
+yaw = 0.271
+
+[[pilot.setpoint]]
+t = 25.000
+position = [3.976, -11.322, 5.000]
+yaw = 0.338
+
+[[pilot.setpoint]]
+t = 25.100
+position = [4.722, -11.032, 5.000]
+yaw = 0.404
+
+[[pilot.setpoint]]
+t = 25.200
+position = [5.446, -10.693, 5.000]
+yaw = 0.471
+
+[[pilot.setpoint]]
+t = 25.300
+position = [6.147, -10.306, 5.000]
+yaw = 0.538
+
+[[pilot.setpoint]]
+t = 25.400
+position = [6.819, -9.874, 5.000]
+yaw = 0.604
+
+[[pilot.setpoint]]
+t = 25.500
+position = [7.462, -9.398, 5.000]
+yaw = 0.671
+
+[[pilot.setpoint]]
+t = 25.600
+position = [8.072, -8.880, 5.000]
+yaw = 0.738
+
+[[pilot.setpoint]]
+t = 25.700
+position = [8.645, -8.322, 5.000]
+yaw = 0.804
+
+[[pilot.setpoint]]
+t = 25.800
+position = [9.180, -7.728, 5.000]
+yaw = 0.871
+
+[[pilot.setpoint]]
+t = 25.900
+position = [9.675, -7.099, 5.000]
+yaw = 0.938
+
+[[pilot.setpoint]]
+t = 26.000
+position = [10.126, -6.439, 5.000]
+yaw = 1.004
+
+[[pilot.setpoint]]
+t = 26.100
+position = [10.533, -5.750, 5.000]
+yaw = 1.071
+
+[[pilot.setpoint]]
+t = 26.200
+position = [10.892, -5.036, 5.000]
+yaw = 1.138
+
+[[pilot.setpoint]]
+t = 26.300
+position = [11.204, -4.299, 5.000]
+yaw = 1.204
+
+[[pilot.setpoint]]
+t = 26.400
+position = [11.465, -3.543, 5.000]
+yaw = 1.271
+
+[[pilot.setpoint]]
+t = 26.500
+position = [11.676, -2.771, 5.000]
+yaw = 1.338
+
+[[pilot.setpoint]]
+t = 26.600
+position = [11.834, -1.987, 5.000]
+yaw = 1.404
+
+[[pilot.setpoint]]
+t = 26.700
+position = [11.940, -1.194, 5.000]
+yaw = 1.471
+
+[[pilot.setpoint]]
+t = 26.800
+position = [11.993, -0.396, 5.000]
+yaw = 1.538
+
+[[pilot.setpoint]]
+t = 26.900
+position = [11.993, 0.403, 5.000]
+yaw = 1.604
+
+[[pilot.setpoint]]
+t = 27.000
+position = [11.940, 1.202, 5.000]
+yaw = 1.671
+
+[[pilot.setpoint]]
+t = 27.100
+position = [11.833, 1.994, 5.000]
+yaw = 1.738
+
+[[pilot.setpoint]]
+t = 27.200
+position = [11.674, 2.778, 5.000]
+yaw = 1.804
+
+[[pilot.setpoint]]
+t = 27.300
+position = [11.463, 3.550, 5.000]
+yaw = 1.871
+
+[[pilot.setpoint]]
+t = 27.400
+position = [11.201, 4.305, 5.000]
+yaw = 1.938
+
+[[pilot.setpoint]]
+t = 27.500
+position = [10.889, 5.042, 5.000]
+yaw = 2.004
+
+[[pilot.setpoint]]
+t = 27.600
+position = [10.529, 5.756, 5.000]
+yaw = 2.071
+
+[[pilot.setpoint]]
+t = 27.700
+position = [10.122, 6.445, 5.000]
+yaw = 2.138
+
+[[pilot.setpoint]]
+t = 27.800
+position = [9.671, 7.105, 5.000]
+yaw = 2.204
+
+[[pilot.setpoint]]
+t = 27.900
+position = [9.176, 7.733, 5.000]
+yaw = 2.271
+
+[[pilot.setpoint]]
+t = 28.000
+position = [8.640, 8.327, 5.000]
+yaw = 2.338
+
+[[pilot.setpoint]]
+t = 28.100
+position = [8.066, 8.885, 5.000]
+yaw = 2.404
+
+[[pilot.setpoint]]
+t = 28.200
+position = [7.457, 9.402, 5.000]
+yaw = 2.471
+
+[[pilot.setpoint]]
+t = 28.300
+position = [6.814, 9.878, 5.000]
+yaw = 2.538
+
+[[pilot.setpoint]]
+t = 28.400
+position = [6.140, 10.310, 5.000]
+yaw = 2.604
+
+[[pilot.setpoint]]
+t = 28.500
+position = [5.440, 10.696, 5.000]
+yaw = 2.671
+
+[[pilot.setpoint]]
+t = 28.600
+position = [4.715, 11.035, 5.000]
+yaw = 2.738
+
+[[pilot.setpoint]]
+t = 28.700
+position = [3.970, 11.324, 5.000]
+yaw = 2.804
+
+[[pilot.setpoint]]
+t = 28.800
+position = [3.207, 11.564, 5.000]
+yaw = 2.871
+
+[[pilot.setpoint]]
+t = 28.900
+position = [2.429, 11.752, 5.000]
+yaw = 2.938
+
+[[pilot.setpoint]]
+t = 29.000
+position = [1.641, 11.887, 5.000]
+yaw = 3.004
+
+[[pilot.setpoint]]
+t = 29.100
+position = [0.845, 11.970, 5.000]
+yaw = 3.071
+
+[[pilot.setpoint]]
+t = 29.200
+position = [0.046, 12.000, 5.000]
+yaw = 3.138
+
+[[pilot.setpoint]]
+t = 29.300
+position = [-0.754, 11.976, 5.000]
+yaw = -3.079
+
+[[pilot.setpoint]]
+t = 29.400
+position = [-1.550, 11.900, 5.000]
+yaw = -3.012
+
+[[pilot.setpoint]]
+t = 29.500
+position = [-2.339, 11.770, 5.000]
+yaw = -2.945
+
+[[pilot.setpoint]]
+t = 29.600
+position = [-3.118, 11.588, 5.000]
+yaw = -2.879
+
+[[pilot.setpoint]]
+t = 29.700
+position = [-3.883, 11.354, 5.000]
+yaw = -2.812
+
+[[pilot.setpoint]]
+t = 29.800
+position = [-4.631, 11.071, 5.000]
+yaw = -2.745
+
+[[pilot.setpoint]]
+t = 29.900
+position = [-5.358, 10.737, 5.000]
+yaw = -2.679
+
+[[pilot.setpoint]]
+t = 30.000
+position = [-6.061, 10.357, 5.000]
+yaw = -2.612
+
+[[pilot.setpoint]]
+t = 30.100
+position = [-6.738, 9.930, 5.000]
+yaw = -2.545
+
+[[pilot.setpoint]]
+t = 30.200
+position = [-7.384, 9.459, 5.000]
+yaw = -2.479
+
+[[pilot.setpoint]]
+t = 30.300
+position = [-7.998, 8.946, 5.000]
+yaw = -2.412
+
+[[pilot.setpoint]]
+t = 30.400
+position = [-8.576, 8.393, 5.000]
+yaw = -2.345
+
+[[pilot.setpoint]]
+t = 30.500
+position = [-9.116, 7.803, 5.000]
+yaw = -2.279
+
+[[pilot.setpoint]]
+t = 30.600
+position = [-9.616, 7.179, 5.000]
+yaw = -2.212
+
+[[pilot.setpoint]]
+t = 30.700
+position = [-10.073, 6.522, 5.000]
+yaw = -2.145
+
+[[pilot.setpoint]]
+t = 30.800
+position = [-10.485, 5.837, 5.000]
+yaw = -2.079
+
+[[pilot.setpoint]]
+t = 30.900
+position = [-10.850, 5.125, 5.000]
+yaw = -2.012
+
+[[pilot.setpoint]]
+t = 31.000
+position = [-11.168, 4.391, 5.000]
+yaw = -1.945
+
+[[pilot.setpoint]]
+t = 31.100
+position = [-11.435, 3.637, 5.000]
+yaw = -1.879
+
+[[pilot.setpoint]]
+t = 31.200
+position = [-11.652, 2.868, 5.000]
+yaw = -1.812
+
+[[pilot.setpoint]]
+t = 31.300
+position = [-11.817, 2.085, 5.000]
+yaw = -1.745
+
+[[pilot.setpoint]]
+t = 31.400
+position = [-11.930, 1.293, 5.000]
+yaw = -1.679
+
+[[pilot.setpoint]]
+t = 31.500
+position = [-11.990, 0.495, 5.000]
+yaw = -1.612
+
+[[pilot.setpoint]]
+t = 31.600
+position = [-11.996, -0.304, 5.000]
+yaw = -1.545
+
+[[pilot.setpoint]]
+t = 31.700
+position = [-11.949, -1.103, 5.000]
+yaw = -1.479
+
+[[pilot.setpoint]]
+t = 31.800
+position = [-11.849, -1.896, 5.000]
+yaw = -1.412
+
+[[pilot.setpoint]]
+t = 31.900
+position = [-11.697, -2.682, 5.000]
+yaw = -1.345
+
+[[pilot.setpoint]]
+t = 32.000
+position = [-11.492, -3.455, 5.000]
+yaw = -1.279
+
+[[pilot.setpoint]]
+t = 32.100
+position = [-11.236, -4.213, 5.000]
+yaw = -1.212
+
+[[pilot.setpoint]]
+t = 32.200
+position = [-10.931, -4.952, 5.000]
+yaw = -1.145
+
+[[pilot.setpoint]]
+t = 32.300
+position = [-10.576, -5.669, 5.000]
+yaw = -1.079
+
+[[pilot.setpoint]]
+t = 32.400
+position = [-10.175, -6.361, 5.000]
+yaw = -1.012
+
+[[pilot.setpoint]]
+t = 32.500
+position = [-9.729, -7.025, 5.000]
+yaw = -0.945
+
+[[pilot.setpoint]]
+t = 32.600
+position = [-9.239, -7.657, 5.000]
+yaw = -0.879
+
+[[pilot.setpoint]]
+t = 32.700
+position = [-8.709, -8.256, 5.000]
+yaw = -0.812
+
+[[pilot.setpoint]]
+t = 32.800
+position = [-8.139, -8.818, 5.000]
+yaw = -0.745
+
+[[pilot.setpoint]]
+t = 32.900
+position = [-7.534, -9.340, 5.000]
+yaw = -0.679
+
+[[pilot.setpoint]]
+t = 33.000
+position = [-6.895, -9.821, 5.000]
+yaw = -0.612
+
+[[pilot.setpoint]]
+t = 33.100
+position = [-6.225, -10.259, 5.000]
+yaw = -0.545
+
+[[pilot.setpoint]]
+t = 33.200
+position = [-5.528, -10.651, 5.000]
+yaw = -0.479
+
+[[pilot.setpoint]]
+t = 33.300
+position = [-4.806, -10.995, 5.000]
+yaw = -0.412
+
+[[pilot.setpoint]]
+t = 33.400
+position = [-4.063, -11.291, 5.000]
+yaw = -0.345
+
+[[pilot.setpoint]]
+t = 33.500
+position = [-3.302, -11.537, 5.000]
+yaw = -0.279
+
+[[pilot.setpoint]]
+t = 33.600
+position = [-2.526, -11.731, 5.000]
+yaw = -0.212
+
+[[pilot.setpoint]]
+t = 33.700
+position = [-1.739, -11.873, 5.000]
+yaw = -0.145
+
+[[pilot.setpoint]]
+t = 33.800
+position = [-0.944, -11.963, 5.000]
+yaw = -0.079
+
+[[pilot.setpoint]]
+t = 33.900
+position = [-0.145, -11.999, 5.000]
+yaw = -0.012
+
+[[pilot.setpoint]]
+t = 34.000
+position = [0.655, -11.982, 5.000]
+yaw = 0.055
+
+[[pilot.setpoint]]
+t = 34.100
+position = [1.451, -11.912, 5.000]
+yaw = 0.121
+
+[[pilot.setpoint]]
+t = 34.200
+position = [2.242, -11.789, 5.000]
+yaw = 0.188
+
+[[pilot.setpoint]]
+t = 34.300
+position = [3.022, -11.613, 5.000]
+yaw = 0.255
+
+[[pilot.setpoint]]
+t = 34.400
+position = [3.789, -11.386, 5.000]
+yaw = 0.321
+
+[[pilot.setpoint]]
+t = 34.500
+position = [4.539, -11.108, 5.000]
+yaw = 0.388
+
+[[pilot.setpoint]]
+t = 34.600
+position = [5.269, -10.781, 5.000]
+yaw = 0.455
+
+[[pilot.setpoint]]
+t = 34.700
+position = [5.975, -10.406, 5.000]
+yaw = 0.521
+
+[[pilot.setpoint]]
+t = 34.800
+position = [6.655, -9.985, 5.000]
+yaw = 0.588
+
+[[pilot.setpoint]]
+t = 34.900
+position = [7.306, -9.520, 5.000]
+yaw = 0.655
+
+[[pilot.setpoint]]
+t = 35.000
+position = [7.924, -9.012, 5.000]
+yaw = 0.721
+
+[[pilot.setpoint]]
+t = 35.100
+position = [8.507, -8.464, 5.000]
+yaw = 0.788
+
+[[pilot.setpoint]]
+t = 35.200
+position = [9.051, -7.878, 5.000]
+yaw = 0.855
+
+[[pilot.setpoint]]
+t = 35.300
+position = [9.556, -7.258, 5.000]
+yaw = 0.921
+
+[[pilot.setpoint]]
+t = 35.400
+position = [10.019, -6.605, 5.000]
+yaw = 0.988
+
+[[pilot.setpoint]]
+t = 35.500
+position = [10.436, -5.923, 5.000]
+yaw = 1.055
+
+[[pilot.setpoint]]
+t = 35.600
+position = [10.808, -5.215, 5.000]
+yaw = 1.121
+
+[[pilot.setpoint]]
+t = 35.700
+position = [11.131, -4.483, 5.000]
+yaw = 1.188
+
+[[pilot.setpoint]]
+t = 35.800
+position = [11.405, -3.732, 5.000]
+yaw = 1.255
+
+[[pilot.setpoint]]
+t = 35.900
+position = [11.628, -2.964, 5.000]
+yaw = 1.321
+
+[[pilot.setpoint]]
+t = 36.000
+position = [11.800, -2.182, 5.000]
+yaw = 1.388
+
+[[pilot.setpoint]]
+t = 36.100
+position = [11.919, -1.392, 5.000]
+yaw = 1.455
+
+[[pilot.setpoint]]
+t = 36.200
+position = [11.985, -0.594, 5.000]
+yaw = 1.521
+
+[[pilot.setpoint]]
+t = 36.300
+position = [11.998, 0.205, 5.000]
+yaw = 1.588
+
+[[pilot.setpoint]]
+t = 36.400
+position = [11.958, 1.004, 5.000]
+yaw = 1.655
+
+[[pilot.setpoint]]
+t = 36.500
+position = [11.864, 1.799, 5.000]
+yaw = 1.721
+
+[[pilot.setpoint]]
+t = 36.600
+position = [11.718, 2.585, 5.000]
+yaw = 1.788
+
+[[pilot.setpoint]]
+t = 36.700
+position = [11.520, 3.360, 5.000]
+yaw = 1.855
+
+[[pilot.setpoint]]
+t = 36.800
+position = [11.271, 4.120, 5.000]
+yaw = 1.921
+
+[[pilot.setpoint]]
+t = 36.900
+position = [10.971, 4.861, 5.000]
+yaw = 1.988
+
+[[pilot.setpoint]]
+t = 37.000
+position = [10.623, 5.582, 5.000]
+yaw = 2.055
+
+[[pilot.setpoint]]
+t = 37.100
+position = [10.228, 6.277, 5.000]
+yaw = 2.121
+
+[[pilot.setpoint]]
+t = 37.200
+position = [9.787, 6.944, 5.000]
+yaw = 2.188
+
+[[pilot.setpoint]]
+t = 37.300
+position = [9.302, 7.581, 5.000]
+yaw = 2.255
+
+[[pilot.setpoint]]
+t = 37.400
+position = [8.777, 8.184, 5.000]
+yaw = 2.321
+
+[[pilot.setpoint]]
+t = 37.500
+position = [8.212, 8.750, 5.000]
+yaw = 2.388
+
+[[pilot.setpoint]]
+t = 37.600
+position = [7.611, 9.278, 5.000]
+yaw = 2.455
+
+[[pilot.setpoint]]
+t = 37.700
+position = [6.976, 9.764, 5.000]
+yaw = 2.521
+
+[[pilot.setpoint]]
+t = 37.800
+position = [6.310, 10.207, 5.000]
+yaw = 2.588
+
+[[pilot.setpoint]]
+t = 37.900
+position = [5.616, 10.605, 5.000]
+yaw = 2.655
+
+[[pilot.setpoint]]
+t = 38.000
+position = [4.897, 10.955, 5.000]
+yaw = 2.721
+
+[[pilot.setpoint]]
+t = 38.100
+position = [4.156, 11.257, 5.000]
+yaw = 2.788
+
+[[pilot.setpoint]]
+t = 38.200
+position = [3.397, 11.509, 5.000]
+yaw = 2.855
+
+[[pilot.setpoint]]
+t = 38.300
+position = [2.623, 11.710, 5.000]
+yaw = 2.921
+
+[[pilot.setpoint]]
+t = 38.400
+position = [1.837, 11.859, 5.000]
+yaw = 2.988
+
+[[pilot.setpoint]]
+t = 38.500
+position = [1.043, 11.955, 5.000]
+yaw = 3.055
+
+[[pilot.setpoint]]
+t = 38.600
+position = [0.244, 11.998, 5.000]
+yaw = 3.121
+
+[[pilot.setpoint]]
+t = 38.700
+position = [-0.556, 11.987, 5.000]
+yaw = -3.095
+
+[[pilot.setpoint]]
+t = 38.800
+position = [-1.353, 11.923, 5.000]
+yaw = -3.029
+
+[[pilot.setpoint]]
+t = 38.900
+position = [-2.144, 11.807, 5.000]
+yaw = -2.962
+
+[[pilot.setpoint]]
+t = 39.000
+position = [-2.926, 11.638, 5.000]
+yaw = -2.895
+
+[[pilot.setpoint]]
+t = 39.100
+position = [-3.695, 11.417, 5.000]
+yaw = -2.829
+
+[[pilot.setpoint]]
+t = 39.200
+position = [-4.447, 11.146, 5.000]
+yaw = -2.762
+
+[[pilot.setpoint]]
+t = 39.300
+position = [-5.180, 10.825, 5.000]
+yaw = -2.695
+
+[[pilot.setpoint]]
+t = 39.400
+position = [-5.889, 10.455, 5.000]
+yaw = -2.629
+
+[[pilot.setpoint]]
+t = 39.500
+position = [-6.573, 10.040, 5.000]
+yaw = -2.562
+
+[[pilot.setpoint]]
+t = 39.600
+position = [-7.227, 9.580, 5.000]
+yaw = -2.495
+
+[[pilot.setpoint]]
+t = 39.700
+position = [-7.849, 9.077, 5.000]
+yaw = -2.429
+
+[[pilot.setpoint]]
+t = 39.800
+position = [-8.436, 8.534, 5.000]
+yaw = -2.362
+
+[[pilot.setpoint]]
+t = 39.900
+position = [-8.986, 7.953, 5.000]
+yaw = -2.295
+
+[[pilot.setpoint]]
+t = 40.000
+position = [-9.496, 7.337, 5.000]
+yaw = -2.229
+
+[[pilot.setpoint]]
+t = 40.100
+position = [-9.964, 6.688, 5.000]
+yaw = -2.162
+
+[[pilot.setpoint]]
+t = 40.200
+position = [-10.387, 6.009, 5.000]
+yaw = -2.095
+
+[[pilot.setpoint]]
+t = 40.300
+position = [-10.764, 5.304, 5.000]
+yaw = -2.029
+
+[[pilot.setpoint]]
+t = 40.400
+position = [-11.094, 4.575, 5.000]
+yaw = -1.962
+
+[[pilot.setpoint]]
+t = 40.500
+position = [-11.374, 3.826, 5.000]
+yaw = -1.895
+
+[[pilot.setpoint]]
+t = 40.600
+position = [-11.603, 3.060, 5.000]
+yaw = -1.829
+
+[[pilot.setpoint]]
+t = 40.700
+position = [-11.781, 2.280, 5.000]
+yaw = -1.762
+
+[[pilot.setpoint]]
+t = 40.800
+position = [-11.907, 1.490, 5.000]
+yaw = -1.695
+
+[[pilot.setpoint]]
+t = 40.900
+position = [-11.980, 0.693, 5.000]
+yaw = -1.629
+
+[[pilot.setpoint]]
+t = 41.000
+position = [-12.000, -0.106, 5.000]
+yaw = -1.562
+
+[[pilot.setpoint]]
+t = 41.100
+position = [-11.966, -0.905, 5.000]
+yaw = -1.495
+
+[[pilot.setpoint]]
+t = 41.200
+position = [-11.879, -1.700, 5.000]
+yaw = -1.429
+
+[[pilot.setpoint]]
+t = 41.300
+position = [-11.739, -2.488, 5.000]
+yaw = -1.362
+
+[[pilot.setpoint]]
+t = 41.400
+position = [-11.547, -3.265, 5.000]
+yaw = -1.295
+
+[[pilot.setpoint]]
+t = 41.500
+position = [-11.304, -4.027, 5.000]
+yaw = -1.229
+
+[[pilot.setpoint]]
+t = 41.600
+position = [-11.011, -4.771, 5.000]
+yaw = -1.162
+
+[[pilot.setpoint]]
+t = 41.700
+position = [-10.669, -5.494, 5.000]
+yaw = -1.095
+
+[[pilot.setpoint]]
+t = 41.800
+position = [-10.279, -6.192, 5.000]
+yaw = -1.029
+
+[[pilot.setpoint]]
+t = 41.900
+position = [-9.844, -6.863, 5.000]
+yaw = -0.962
+
+[[pilot.setpoint]]
+t = 42.000
+position = [-9.365, -7.504, 5.000]
+yaw = -0.895
+
+[[pilot.setpoint]]
+t = 42.100
+position = [-8.844, -8.111, 5.000]
+yaw = -0.829
+
+[[pilot.setpoint]]
+t = 42.200
+position = [-8.284, -8.682, 5.000]
+yaw = -0.762
+
+[[pilot.setpoint]]
+t = 42.300
+position = [-7.687, -9.215, 5.000]
+yaw = -0.695
+
+[[pilot.setpoint]]
+t = 42.400
+position = [-7.056, -9.706, 5.000]
+yaw = -0.629
+
+[[pilot.setpoint]]
+t = 42.500
+position = [-6.394, -10.155, 5.000]
+yaw = -0.562
+
+[[pilot.setpoint]]
+t = 42.600
+position = [-5.703, -10.558, 5.000]
+yaw = -0.495
+
+[[pilot.setpoint]]
+t = 42.700
+position = [-4.987, -10.915, 5.000]
+yaw = -0.429
+
+[[pilot.setpoint]]
+t = 42.800
+position = [-4.249, -11.223, 5.000]
+yaw = -0.362
+
+[[pilot.setpoint]]
+t = 42.900
+position = [-3.492, -11.481, 5.000]
+yaw = -0.295
+
+[[pilot.setpoint]]
+t = 43.000
+position = [-2.720, -11.688, 5.000]
+yaw = -0.229
+
+[[pilot.setpoint]]
+t = 43.100
+position = [-1.935, -11.843, 5.000]
+yaw = -0.162
+
+[[pilot.setpoint]]
+t = 43.200
+position = [-1.142, -11.946, 5.000]
+yaw = -0.095
+
+[[pilot.setpoint]]
+t = 43.300
+position = [-0.343, -11.995, 5.000]
+yaw = -0.029
+
+[[pilot.setpoint]]
+t = 43.400
+position = [0.457, -11.991, 5.000]
+yaw = 0.038
+
+[[pilot.setpoint]]
+t = 43.500
+position = [1.254, -11.934, 5.000]
+yaw = 0.105
+
+[[pilot.setpoint]]
+t = 43.600
+position = [2.047, -11.824, 5.000]
+yaw = 0.171
+
+[[pilot.setpoint]]
+t = 43.700
+position = [2.830, -11.662, 5.000]
+yaw = 0.238
+
+[[pilot.setpoint]]
+t = 43.800
+position = [3.600, -11.447, 5.000]
+yaw = 0.305
+
+[[pilot.setpoint]]
+t = 43.900
+position = [4.355, -11.182, 5.000]
+yaw = 0.371
+
+[[pilot.setpoint]]
+t = 44.000
+position = [5.090, -10.867, 5.000]
+yaw = 0.438
+
+[[pilot.setpoint]]
+t = 44.100
+position = [5.803, -10.504, 5.000]
+yaw = 0.505
+
+[[pilot.setpoint]]
+t = 44.200
+position = [6.490, -10.094, 5.000]
+yaw = 0.571
+
+[[pilot.setpoint]]
+t = 44.300
+position = [7.148, -9.639, 5.000]
+yaw = 0.638
+
+[[pilot.setpoint]]
+t = 44.400
+position = [7.774, -9.142, 5.000]
+yaw = 0.705
+
+[[pilot.setpoint]]
+t = 44.500
+position = [8.366, -8.603, 5.000]
+yaw = 0.771
+
+[[pilot.setpoint]]
+t = 44.600
+position = [8.920, -8.027, 5.000]
+yaw = 0.838
+
+[[pilot.setpoint]]
+t = 44.700
+position = [9.435, -7.415, 5.000]
+yaw = 0.905
+
+[[pilot.setpoint]]
+t = 44.800
+position = [9.908, -6.770, 5.000]
+yaw = 0.971
+
+[[pilot.setpoint]]
+t = 44.900
+position = [10.337, -6.095, 5.000]
+yaw = 1.038
+
+[[pilot.setpoint]]
+t = 45.000
+position = [10.720, -5.393, 5.000]
+yaw = 1.105
+
+[[pilot.setpoint]]
+t = 45.100
+position = [11.055, -4.666, 5.000]
+yaw = 1.171
+
+[[pilot.setpoint]]
+t = 45.200
+position = [11.342, -3.920, 5.000]
+yaw = 1.238
+
+[[pilot.setpoint]]
+t = 45.300
+position = [11.578, -3.155, 5.000]
+yaw = 1.305
+
+[[pilot.setpoint]]
+t = 45.400
+position = [11.762, -2.377, 5.000]
+yaw = 1.371
+
+[[pilot.setpoint]]
+t = 45.500
+position = [11.894, -1.588, 5.000]
+yaw = 1.438
+
+[[pilot.setpoint]]
+t = 45.600
+position = [11.974, -0.792, 5.000]
+yaw = 1.505
+
+[[pilot.setpoint]]
+t = 45.700
+position = [12.000, 0.007, 5.000]
+yaw = 1.571
+
+[[pilot.setpoint]]
+t = 45.800
+position = [11.973, 0.806, 5.000]
+yaw = 1.638
+
+[[pilot.setpoint]]
+t = 45.900
+position = [11.893, 1.602, 5.000]
+yaw = 1.705
+
+[[pilot.setpoint]]
+t = 46.000
+position = [11.759, 2.391, 5.000]
+yaw = 1.771
+
+[[pilot.setpoint]]
+t = 46.100
+position = [11.574, 3.169, 5.000]
+yaw = 1.838
+
+[[pilot.setpoint]]
+t = 46.200
+position = [11.337, 3.933, 5.000]
+yaw = 1.905
+
+[[pilot.setpoint]]
+t = 46.300
+position = [11.050, 4.680, 5.000]
+yaw = 1.971
+
+[[pilot.setpoint]]
+t = 46.400
+position = [10.714, 5.405, 5.000]
+yaw = 2.038
+
+[[pilot.setpoint]]
+t = 46.500
+position = [10.330, 6.107, 5.000]
+yaw = 2.105
+
+[[pilot.setpoint]]
+t = 46.600
+position = [9.900, 6.782, 5.000]
+yaw = 2.171
+
+[[pilot.setpoint]]
+t = 46.700
+position = [9.426, 7.426, 5.000]
+yaw = 2.238
+
+[[pilot.setpoint]]
+t = 46.800
+position = [8.911, 8.037, 5.000]
+yaw = 2.305
+
+[[pilot.setpoint]]
+t = 46.900
+position = [8.355, 8.613, 5.000]
+yaw = 2.371
+
+[[pilot.setpoint]]
+t = 47.000
+position = [7.763, 9.151, 5.000]
+yaw = 2.438
+
+[[pilot.setpoint]]
+t = 47.100
+position = [7.136, 9.648, 5.000]
+yaw = 2.505
+
+[[pilot.setpoint]]
+t = 47.200
+position = [6.478, 10.101, 5.000]
+yaw = 2.571
+
+[[pilot.setpoint]]
+t = 47.300
+position = [5.790, 10.511, 5.000]
+yaw = 2.638
+
+[[pilot.setpoint]]
+t = 47.400
+position = [5.077, 10.873, 5.000]
+yaw = 2.705
+
+[[pilot.setpoint]]
+t = 47.500
+position = [4.342, 11.187, 5.000]
+yaw = 2.771
+
+[[pilot.setpoint]]
+t = 47.600
+position = [3.587, 11.451, 5.000]
+yaw = 2.838
+
+[[pilot.setpoint]]
+t = 47.700
+position = [2.816, 11.665, 5.000]
+yaw = 2.905
+
+[[pilot.setpoint]]
+t = 47.800
+position = [2.033, 11.827, 5.000]
+yaw = 2.971
+
+[[pilot.setpoint]]
+t = 47.900
+position = [1.240, 11.936, 5.000]
+yaw = 3.038
+
+[[pilot.setpoint]]
+t = 48.000
+position = [0.442, 11.992, 5.000]
+yaw = 3.105
+
+[[pilot.setpoint]]
+t = 48.100
+position = [-0.357, 11.995, 5.000]
+yaw = -3.112
+
+[[pilot.setpoint]]
+t = 48.200
+position = [-1.156, 11.944, 5.000]
+yaw = -3.045
+
+[[pilot.setpoint]]
+t = 48.300
+position = [-1.949, 11.841, 5.000]
+yaw = -2.978
+
+[[pilot.setpoint]]
+t = 48.400
+position = [-2.733, 11.685, 5.000]
+yaw = -2.912
+
+[[pilot.setpoint]]
+t = 48.500
+position = [-3.506, 11.477, 5.000]
+yaw = -2.845
+
+[[pilot.setpoint]]
+t = 48.600
+position = [-4.262, 11.217, 5.000]
+yaw = -2.778
+
+[[pilot.setpoint]]
+t = 48.700
+position = [-5.000, 10.909, 5.000]
+yaw = -2.712
+
+[[pilot.setpoint]]
+t = 48.800
+position = [-5.716, 10.551, 5.000]
+yaw = -2.645
+
+[[pilot.setpoint]]
+t = 48.900
+position = [-6.406, 10.147, 5.000]
+yaw = -2.578
+
+[[pilot.setpoint]]
+t = 49.000
+position = [-7.068, 9.698, 5.000]
+yaw = -2.512
+
+[[pilot.setpoint]]
+t = 49.100
+position = [-7.698, 9.205, 5.000]
+yaw = -2.445
+
+[[pilot.setpoint]]
+t = 49.200
+position = [-8.294, 8.672, 5.000]
+yaw = -2.378
+
+[[pilot.setpoint]]
+t = 49.300
+position = [-8.854, 8.100, 5.000]
+yaw = -2.312
+
+[[pilot.setpoint]]
+t = 49.400
+position = [-9.373, 7.493, 5.000]
+yaw = -2.245
+
+[[pilot.setpoint]]
+t = 49.500
+position = [-9.852, 6.851, 5.000]
+yaw = -2.178
+
+[[pilot.setpoint]]
+t = 49.600
+position = [-10.286, 6.180, 5.000]
+yaw = -2.112
+
+[[pilot.setpoint]]
+t = 49.700
+position = [-10.675, 5.481, 5.000]
+yaw = -2.045
+
+[[pilot.setpoint]]
+t = 49.800
+position = [-11.017, 4.758, 5.000]
+yaw = -1.978
+
+[[pilot.setpoint]]
+t = 49.900
+position = [-11.309, 4.013, 5.000]
+yaw = -1.912
+
+[[pilot.setpoint]]
+t = 50.000
+position = [-11.551, 3.251, 5.000]
+yaw = -1.845
+
+[[pilot.setpoint]]
+t = 50.100
+position = [-11.742, 2.474, 5.000]
+yaw = -1.778
+
+[[pilot.setpoint]]
+t = 50.200
+position = [-11.881, 1.686, 5.000]
+yaw = -1.712
+
+[[pilot.setpoint]]
+t = 50.300
+position = [-11.967, 0.891, 5.000]
+yaw = -1.645
+
+[[pilot.setpoint]]
+t = 50.400
+position = [-12.000, 0.092, 5.000]
+yaw = -1.578
+
+[[pilot.setpoint]]
+t = 50.500
+position = [-11.979, -0.708, 5.000]
+yaw = -1.512
+
+[[pilot.setpoint]]
+t = 50.600
+position = [-11.905, -1.504, 5.000]
+yaw = -1.445
+
+[[pilot.setpoint]]
+t = 50.700
+position = [-11.779, -2.294, 5.000]
+yaw = -1.378
+
+[[pilot.setpoint]]
+t = 50.800
+position = [-11.600, -3.073, 5.000]
+yaw = -1.312
+
+[[pilot.setpoint]]
+t = 50.900
+position = [-11.369, -3.839, 5.000]
+yaw = -1.245
+
+[[pilot.setpoint]]
+t = 51.000
+position = [-11.088, -4.588, 5.000]
+yaw = -1.178
+
+[[pilot.setpoint]]
+t = 51.100
+position = [-10.758, -5.317, 5.000]
+yaw = -1.112
+
+[[pilot.setpoint]]
+t = 51.200
+position = [-10.380, -6.021, 5.000]
+yaw = -1.045
+
+[[pilot.setpoint]]
+t = 51.300
+position = [-9.956, -6.700, 5.000]
+yaw = -0.978
+
+[[pilot.setpoint]]
+t = 51.400
+position = [-9.487, -7.348, 5.000]
+yaw = -0.912
+
+[[pilot.setpoint]]
+t = 51.500
+position = [-8.977, -7.964, 5.000]
+yaw = -0.845
+
+[[pilot.setpoint]]
+t = 51.600
+position = [-8.426, -8.544, 5.000]
+yaw = -0.778
+
+[[pilot.setpoint]]
+t = 51.700
+position = [-7.838, -9.086, 5.000]
+yaw = -0.712
+
+[[pilot.setpoint]]
+t = 51.800
+position = [-7.216, -9.588, 5.000]
+yaw = -0.645
+
+[[pilot.setpoint]]
+t = 51.900
+position = [-6.561, -10.048, 5.000]
+yaw = -0.578
+
+[[pilot.setpoint]]
+t = 52.000
+position = [-5.877, -10.462, 5.000]
+yaw = -0.512
+
+[[pilot.setpoint]]
+t = 52.100
+position = [-5.167, -10.831, 5.000]
+yaw = -0.445
+
+[[pilot.setpoint]]
+t = 52.200
+position = [-4.434, -11.151, 5.000]
+yaw = -0.378
+
+[[pilot.setpoint]]
+t = 52.300
+position = [-3.681, -11.421, 5.000]
+yaw = -0.312
+
+[[pilot.setpoint]]
+t = 52.400
+position = [-2.912, -11.641, 5.000]
+yaw = -0.245
+
+[[pilot.setpoint]]
+t = 52.500
+position = [-2.130, -11.809, 5.000]
+yaw = -0.178
+
+[[pilot.setpoint]]
+t = 52.600
+position = [-1.339, -11.925, 5.000]
+yaw = -0.112
+
+[[pilot.setpoint]]
+t = 52.700
+position = [-0.541, -11.988, 5.000]
+yaw = -0.045
+
+[[pilot.setpoint]]
+t = 52.800
+position = [0.258, -11.997, 5.000]
+yaw = 0.022
+
+[[pilot.setpoint]]
+t = 52.900
+position = [1.057, -11.953, 5.000]
+yaw = 0.088
+
+[[pilot.setpoint]]
+t = 53.000
+position = [1.851, -11.856, 5.000]
+yaw = 0.155
+
+[[pilot.setpoint]]
+t = 53.100
+position = [2.637, -11.707, 5.000]
+yaw = 0.222
+
+[[pilot.setpoint]]
+t = 53.200
+position = [3.411, -11.505, 5.000]
+yaw = 0.288
+
+[[pilot.setpoint]]
+t = 53.300
+position = [4.170, -11.252, 5.000]
+yaw = 0.355
+
+[[pilot.setpoint]]
+t = 53.400
+position = [4.910, -10.950, 5.000]
+yaw = 0.422
+
+[[pilot.setpoint]]
+t = 53.500
+position = [5.628, -10.598, 5.000]
+yaw = 0.488
+
+[[pilot.setpoint]]
+t = 53.600
+position = [6.322, -10.200, 5.000]
+yaw = 0.555
+
+[[pilot.setpoint]]
+t = 53.700
+position = [6.987, -9.756, 5.000]
+yaw = 0.622
+
+[[pilot.setpoint]]
+t = 53.800
+position = [7.622, -9.269, 5.000]
+yaw = 0.688
+
+[[pilot.setpoint]]
+t = 53.900
+position = [8.222, -8.740, 5.000]
+yaw = 0.755
+
+[[pilot.setpoint]]
+t = 54.000
+position = [8.786, -8.173, 5.000]
+yaw = 0.822
+
+[[pilot.setpoint]]
+t = 54.100
+position = [9.311, -7.570, 5.000]
+yaw = 0.888
+
+[[pilot.setpoint]]
+t = 54.200
+position = [9.795, -6.933, 5.000]
+yaw = 0.955
+
+[[pilot.setpoint]]
+t = 54.300
+position = [10.235, -6.265, 5.000]
+yaw = 1.022
+
+[[pilot.setpoint]]
+t = 54.400
+position = [10.630, -5.569, 5.000]
+yaw = 1.088
+
+[[pilot.setpoint]]
+t = 54.500
+position = [10.977, -4.848, 5.000]
+yaw = 1.155
+
+[[pilot.setpoint]]
+t = 54.600
+position = [11.276, -4.106, 5.000]
+yaw = 1.222
+
+[[pilot.setpoint]]
+t = 54.700
+position = [11.524, -3.346, 5.000]
+yaw = 1.288
+
+[[pilot.setpoint]]
+t = 54.800
+position = [11.721, -2.571, 5.000]
+yaw = 1.355
+
+[[pilot.setpoint]]
+t = 54.900
+position = [11.867, -1.784, 5.000]
+yaw = 1.422
+
+[[pilot.setpoint]]
+t = 55.000
+position = [11.959, -0.990, 5.000]
+yaw = 1.488
+
+[[pilot.setpoint]]
+t = 55.100
+position = [11.998, -0.191, 5.000]
+yaw = 1.555
+
+[[pilot.setpoint]]
+t = 55.200
+position = [11.985, 0.609, 5.000]
+yaw = 1.622
+
+[[pilot.setpoint]]
+t = 55.300
+position = [11.917, 1.406, 5.000]
+yaw = 1.688
+
+[[pilot.setpoint]]
+t = 55.400
+position = [11.797, 2.196, 5.000]
+yaw = 1.755
+
+[[pilot.setpoint]]
+t = 55.500
+position = [11.625, 2.977, 5.000]
+yaw = 1.822
+
+[[pilot.setpoint]]
+t = 55.600
+position = [11.401, 3.745, 5.000]
+yaw = 1.888
+
+[[pilot.setpoint]]
+t = 55.700
+position = [11.126, 4.496, 5.000]
+yaw = 1.955
+
+[[pilot.setpoint]]
+t = 55.800
+position = [10.801, 5.228, 5.000]
+yaw = 2.022
+
+[[pilot.setpoint]]
+t = 55.900
+position = [10.429, 5.936, 5.000]
+yaw = 2.088
+
+[[pilot.setpoint]]
+t = 56.000
+position = [10.011, 6.617, 5.000]
+yaw = 2.155
+
+[[pilot.setpoint]]
+t = 56.100
+position = [9.548, 7.269, 5.000]
+yaw = 2.222
+
+[[pilot.setpoint]]
+t = 56.200
+position = [9.042, 7.889, 5.000]
+yaw = 2.288
+
+[[pilot.setpoint]]
+t = 56.300
+position = [8.497, 8.474, 5.000]
+yaw = 2.355
+
+[[pilot.setpoint]]
+t = 56.400
+position = [7.913, 9.021, 5.000]
+yaw = 2.422
+
+[[pilot.setpoint]]
+t = 56.500
+position = [7.295, 9.528, 5.000]
+yaw = 2.488
+
+[[pilot.setpoint]]
+t = 56.600
+position = [6.644, 9.993, 5.000]
+yaw = 2.555
+
+[[pilot.setpoint]]
+t = 56.700
+position = [5.963, 10.413, 5.000]
+yaw = 2.622
+
+[[pilot.setpoint]]
+t = 56.800
+position = [5.256, 10.788, 5.000]
+yaw = 2.688
+
+[[pilot.setpoint]]
+t = 56.900
+position = [4.526, 11.114, 5.000]
+yaw = 2.755
+
+[[pilot.setpoint]]
+t = 57.000
+position = [3.775, 11.391, 5.000]
+yaw = 2.822
+
+[[pilot.setpoint]]
+t = 57.100
+position = [3.008, 11.617, 5.000]
+yaw = 2.888
+
+[[pilot.setpoint]]
+t = 57.200
+position = [2.228, 11.791, 5.000]
+yaw = 2.955
+
+[[pilot.setpoint]]
+t = 57.300
+position = [1.437, 11.914, 5.000]
+yaw = 3.022
+
+[[pilot.setpoint]]
+t = 57.400
+position = [0.640, 11.983, 5.000]
+yaw = 3.088
+
+[[pilot.setpoint]]
+t = 57.500
+position = [-0.159, 11.999, 5.000]
+yaw = -3.128
+
+[[pilot.setpoint]]
+t = 57.600
+position = [-0.958, 11.962, 5.000]
+yaw = -3.062
+
+[[pilot.setpoint]]
+t = 57.700
+position = [-1.753, 11.871, 5.000]
+yaw = -2.995
+
+[[pilot.setpoint]]
+t = 57.800
+position = [-2.540, 11.728, 5.000]
+yaw = -2.928
+
+[[pilot.setpoint]]
+t = 57.900
+position = [-3.316, 11.533, 5.000]
+yaw = -2.862
+
+[[pilot.setpoint]]
+t = 58.000
+position = [-4.077, 11.286, 5.000]
+yaw = -2.795
+
+[[pilot.setpoint]]
+t = 58.100
+position = [-4.819, 10.990, 5.000]
+yaw = -2.728
+
+[[pilot.setpoint]]
+t = 58.200
+position = [-5.541, 10.644, 5.000]
+yaw = -2.662
+
+[[pilot.setpoint]]
+t = 58.300
+position = [-6.238, 10.251, 5.000]
+yaw = -2.595
+
+[[pilot.setpoint]]
+t = 58.400
+position = [-6.907, 9.813, 5.000]
+yaw = -2.528
+
+[[pilot.setpoint]]
+t = 58.500
+position = [-7.545, 9.331, 5.000]
+yaw = -2.462
+
+[[pilot.setpoint]]
+t = 58.600
+position = [-8.150, 8.808, 5.000]
+yaw = -2.395
+
+[[pilot.setpoint]]
+t = 58.700
+position = [-8.719, 8.245, 5.000]
+yaw = -2.328
+
+[[pilot.setpoint]]
+t = 58.800
+position = [-9.248, 7.646, 5.000]
+yaw = -2.262
+
+[[pilot.setpoint]]
+t = 58.900
+position = [-9.737, 7.013, 5.000]
+yaw = -2.195
+
+[[pilot.setpoint]]
+t = 59.000
+position = [-10.183, 6.349, 5.000]
+yaw = -2.128
+
+[[pilot.setpoint]]
+t = 59.100
+position = [-10.583, 5.657, 5.000]
+yaw = -2.062
+
+[[pilot.setpoint]]
+t = 59.200
+position = [-10.936, 4.939, 5.000]
+yaw = -1.995
+
+[[pilot.setpoint]]
+t = 59.300
+position = [-11.241, 4.199, 5.000]
+yaw = -1.928
+
+[[pilot.setpoint]]
+t = 59.400
+position = [-11.496, 3.441, 5.000]
+yaw = -1.862
+
+[[pilot.setpoint]]
+t = 59.500
+position = [-11.700, 2.668, 5.000]
+yaw = -1.795
+
+[[pilot.setpoint]]
+t = 59.600
+position = [-11.851, 1.882, 5.000]
+yaw = -1.728
+
+[[pilot.setpoint]]
+t = 59.700
+position = [-11.951, 1.089, 5.000]
+yaw = -1.662
+
+[[pilot.setpoint]]
+t = 59.800
+position = [-11.996, 0.290, 5.000]
+yaw = -1.595
+
+[[pilot.setpoint]]
+t = 59.900
+position = [-11.989, -0.510, 5.000]
+yaw = -1.528
+
+[[pilot.setpoint]]
+t = 60.000
+position = [-11.929, -1.307, 5.000]
+yaw = -1.462
+
+[[pilot.setpoint]]
+t = 60.100
+position = [-11.815, -2.099, 5.000]
+yaw = -1.395
+
+[[pilot.setpoint]]
+t = 60.200
+position = [-11.649, -2.881, 5.000]
+yaw = -1.328
+
+[[pilot.setpoint]]
+t = 60.300
+position = [-11.431, -3.651, 5.000]
+yaw = -1.262
+
+[[pilot.setpoint]]
+t = 60.400
+position = [-11.163, -4.404, 5.000]
+yaw = -1.195
+
+[[pilot.setpoint]]
+t = 60.500
+position = [-10.844, -5.138, 5.000]
+yaw = -1.128
+
+[[pilot.setpoint]]
+t = 60.600
+position = [-10.478, -5.849, 5.000]
+yaw = -1.062
+
+[[pilot.setpoint]]
+t = 60.700
+position = [-10.065, -6.534, 5.000]
+yaw = -0.995
+
+[[pilot.setpoint]]
+t = 60.800
+position = [-9.607, -7.190, 5.000]
+yaw = -0.928
+
+[[pilot.setpoint]]
+t = 60.900
+position = [-9.107, -7.814, 5.000]
+yaw = -0.862
+
+[[pilot.setpoint]]
+t = 61.000
+position = [-8.566, -8.404, 5.000]
+yaw = -0.795
+
+[[pilot.setpoint]]
+t = 61.100
+position = [-7.987, -8.956, 5.000]
+yaw = -0.728
+
+[[pilot.setpoint]]
+t = 61.200
+position = [-7.373, -9.468, 5.000]
+yaw = -0.662
+
+[[pilot.setpoint]]
+t = 61.300
+position = [-6.726, -9.938, 5.000]
+yaw = -0.595
+
+[[pilot.setpoint]]
+t = 61.400
+position = [-6.049, -10.364, 5.000]
+yaw = -0.528
+
+[[pilot.setpoint]]
+t = 61.500
+position = [-5.345, -10.744, 5.000]
+yaw = -0.462
+
+[[pilot.setpoint]]
+t = 61.600
+position = [-4.618, -11.076, 5.000]
+yaw = -0.395
+
+[[pilot.setpoint]]
+t = 61.700
+position = [-3.869, -11.359, 5.000]
+yaw = -0.328
+
+[[pilot.setpoint]]
+t = 61.800
+position = [-3.104, -11.592, 5.000]
+yaw = -0.262
+
+[[pilot.setpoint]]
+t = 61.900
+position = [-2.325, -11.773, 5.000]
+yaw = -0.195
+
+[[pilot.setpoint]]
+t = 62.000
+position = [-1.536, -11.901, 5.000]
+yaw = -0.128
+
+[[pilot.setpoint]]
+t = 62.100
+position = [-0.739, -11.977, 5.000]
+yaw = -0.062
+
+[[pilot.setpoint]]
+t = 62.200
+position = [0.060, -12.000, 5.000]
+yaw = 0.005
+
+[[pilot.setpoint]]
+t = 62.300
+position = [0.859, -11.969, 5.000]
+yaw = 0.072
+
+[[pilot.setpoint]]
+t = 62.400
+position = [1.655, -11.885, 5.000]
+yaw = 0.138
+
+[[pilot.setpoint]]
+t = 62.500
+position = [2.443, -11.749, 5.000]
+yaw = 0.205
+
+[[pilot.setpoint]]
+t = 62.600
+position = [3.220, -11.560, 5.000]
+yaw = 0.272
+
+[[pilot.setpoint]]
+t = 62.700
+position = [3.983, -11.320, 5.000]
+yaw = 0.338
+
+[[pilot.setpoint]]
+t = 62.800
+position = [4.728, -11.029, 5.000]
+yaw = 0.405
+
+[[pilot.setpoint]]
+t = 62.900
+position = [5.453, -10.690, 5.000]
+yaw = 0.472
+
+[[pilot.setpoint]]
+t = 63.000
+position = [6.153, -10.303, 5.000]
+yaw = 0.538
+
+[[pilot.setpoint]]
+t = 63.100
+position = [6.825, -9.870, 5.000]
+yaw = 0.605
+
+[[pilot.setpoint]]
+t = 63.200
+position = [7.468, -9.393, 5.000]
+yaw = 0.672
+
+[[pilot.setpoint]]
+t = 63.300
+position = [8.077, -8.875, 5.000]
+yaw = 0.738
+
+[[pilot.setpoint]]
+t = 63.400
+position = [8.650, -8.317, 5.000]
+yaw = 0.805
+
+[[pilot.setpoint]]
+t = 63.500
+position = [9.185, -7.722, 5.000]
+yaw = 0.872
+
+[[pilot.setpoint]]
+t = 63.600
+position = [9.679, -7.093, 5.000]
+yaw = 0.938
+
+[[pilot.setpoint]]
+t = 63.700
+position = [10.130, -6.433, 5.000]
+yaw = 1.005
+
+[[pilot.setpoint]]
+t = 63.800
+position = [10.536, -5.744, 5.000]
+yaw = 1.072
+
+[[pilot.setpoint]]
+t = 63.900
+position = [10.895, -5.029, 5.000]
+yaw = 1.138
+
+[[pilot.setpoint]]
+t = 64.000
+position = [11.206, -4.292, 5.000]
+yaw = 1.205
+
+[[pilot.setpoint]]
+t = 64.100
+position = [11.467, -3.536, 5.000]
+yaw = 1.272
+
+[[pilot.setpoint]]
+t = 64.200
+position = [11.677, -2.764, 5.000]
+yaw = 1.338
+
+[[pilot.setpoint]]
+t = 64.300
+position = [11.835, -1.980, 5.000]
+yaw = 1.405
+
+[[pilot.setpoint]]
+t = 64.400
+position = [11.941, -1.187, 5.000]
+yaw = 1.472
+
+[[pilot.setpoint]]
+t = 64.500
+position = [11.994, -0.389, 5.000]
+yaw = 1.538
+
+[[pilot.setpoint]]
+t = 64.600
+position = [11.993, 0.411, 5.000]
+yaw = 1.605
+
+[[pilot.setpoint]]
+t = 64.700
+position = [11.939, 1.209, 5.000]
+yaw = 1.672
+
+[[pilot.setpoint]]
+t = 64.800
+position = [11.832, 2.001, 5.000]
+yaw = 1.738
+
+[[pilot.setpoint]]
+t = 64.900
+position = [11.672, 2.785, 5.000]
+yaw = 1.805
+
+[[pilot.setpoint]]
+t = 65.000
+position = [11.461, 3.556, 5.000]
+yaw = 1.872
+
+[[pilot.setpoint]]
+t = 65.100
+position = [11.199, 4.312, 5.000]
+yaw = 1.938
+
+[[pilot.setpoint]]
+t = 65.200
+position = [10.886, 5.048, 5.000]
+yaw = 2.005
+
+[[pilot.setpoint]]
+t = 65.300
+position = [10.526, 5.762, 5.000]
+yaw = 2.072
+
+[[pilot.setpoint]]
+t = 65.400
+position = [10.119, 6.451, 5.000]
+yaw = 2.138
+
+[[pilot.setpoint]]
+t = 65.500
+position = [9.666, 7.111, 5.000]
+yaw = 2.205
+
+[[pilot.setpoint]]
+t = 65.600
+position = [9.171, 7.739, 5.000]
+yaw = 2.272
+
+[[pilot.setpoint]]
+t = 65.700
+position = [8.635, 8.333, 5.000]
+yaw = 2.338
+
+[[pilot.setpoint]]
+t = 65.800
+position = [8.061, 8.889, 5.000]
+yaw = 2.405
+
+[[pilot.setpoint]]
+t = 65.900
+position = [7.451, 9.407, 5.000]
+yaw = 2.472
+
+[[pilot.setpoint]]
+t = 66.000
+position = [6.808, 9.882, 5.000]
+yaw = 2.538
+
+[[pilot.setpoint]]
+t = 66.100
+position = [6.134, 10.314, 5.000]
+yaw = 2.605
+
+[[pilot.setpoint]]
+t = 66.200
+position = [5.434, 10.699, 5.000]
+yaw = 2.672
+
+[[pilot.setpoint]]
+t = 66.300
+position = [4.709, 11.038, 5.000]
+yaw = 2.738
+
+[[pilot.setpoint]]
+t = 66.400
+position = [3.963, 11.327, 5.000]
+yaw = 2.805
+
+[[pilot.setpoint]]
+t = 66.500
+position = [3.200, 11.566, 5.000]
+yaw = 2.872
+
+[[pilot.setpoint]]
+t = 66.600
+position = [2.422, 11.753, 5.000]
+yaw = 2.938
+
+[[pilot.setpoint]]
+t = 66.700
+position = [1.634, 11.888, 5.000]
+yaw = 3.005
+
+[[pilot.setpoint]]
+t = 66.800
+position = [0.838, 11.971, 5.000]
+yaw = 3.072
+
+[[pilot.setpoint]]
+t = 66.900
+position = [0.039, 12.000, 5.000]
+yaw = 3.138
+
+[[pilot.setpoint]]
+t = 67.000
+position = [-0.761, 11.976, 5.000]
+yaw = -3.078
+
+[[pilot.setpoint]]
+t = 67.100
+position = [-1.557, 11.899, 5.000]
+yaw = -3.012
+
+[[pilot.setpoint]]
+t = 67.200
+position = [-2.346, 11.768, 5.000]
+yaw = -2.945
+
+[[pilot.setpoint]]
+t = 67.300
+position = [-3.125, 11.586, 5.000]
+yaw = -2.878
+
+[[pilot.setpoint]]
+t = 67.400
+position = [-3.890, 11.352, 5.000]
+yaw = -2.812
+
+[[pilot.setpoint]]
+t = 67.500
+position = [-4.637, 11.068, 5.000]
+yaw = -2.745
+
+[[pilot.setpoint]]
+t = 67.600
+position = [-5.364, 10.734, 5.000]
+yaw = -2.678
+
+[[pilot.setpoint]]
+t = 67.700
+position = [-6.067, 10.353, 5.000]
+yaw = -2.612
+
+[[pilot.setpoint]]
+t = 67.800
+position = [-6.744, 9.926, 5.000]
+yaw = -2.545
+
+[[pilot.setpoint]]
+t = 67.900
+position = [-7.390, 9.455, 5.000]
+yaw = -2.478
+
+[[pilot.setpoint]]
+t = 68.000
+position = [-8.003, 8.941, 5.000]
+yaw = -2.412
+
+[[pilot.setpoint]]
+t = 68.100
+position = [-8.581, 8.388, 5.000]
+yaw = -2.345
+
+[[pilot.setpoint]]
+t = 68.200
+position = [-9.121, 7.798, 5.000]
+yaw = -2.278
+
+[[pilot.setpoint]]
+t = 68.300
+position = [-9.620, 7.173, 5.000]
+yaw = -2.212
+
+[[pilot.setpoint]]
+t = 68.400
+position = [-10.077, 6.516, 5.000]
+yaw = -2.145
+
+[[pilot.setpoint]]
+t = 68.500
+position = [-10.488, 5.831, 5.000]
+yaw = -2.078
+
+[[pilot.setpoint]]
+t = 68.600
+position = [-10.853, 5.119, 5.000]
+yaw = -2.012
+
+[[pilot.setpoint]]
+t = 68.700
+position = [-11.170, 4.385, 5.000]
+yaw = -1.945
+
+[[pilot.setpoint]]
+t = 68.800
+position = [-11.438, 3.631, 5.000]
+yaw = -1.878
+
+[[pilot.setpoint]]
+t = 68.900
+position = [-11.654, 2.861, 5.000]
+yaw = -1.812
+
+[[pilot.setpoint]]
+t = 69.000
+position = [-11.819, 2.078, 5.000]
+yaw = -1.745
+
+[[pilot.setpoint]]
+t = 69.100
+position = [-11.931, 1.286, 5.000]
+yaw = -1.678
+
+[[pilot.setpoint]]
+t = 69.200
+position = [-11.990, 0.488, 5.000]
+yaw = -1.612
+
+[[pilot.setpoint]]
+t = 69.300
+position = [-11.996, -0.312, 5.000]
+yaw = -1.545
+
+[[pilot.setpoint]]
+t = 69.400
+position = [-11.949, -1.110, 5.000]
+yaw = -1.478
+
+[[pilot.setpoint]]
+t = 69.500
+position = [-11.848, -1.903, 5.000]
+yaw = -1.412
+
+[[pilot.setpoint]]
+t = 69.600
+position = [-11.695, -2.689, 5.000]
+yaw = -1.345
+
+[[pilot.setpoint]]
+t = 69.700
+position = [-11.490, -3.462, 5.000]
+yaw = -1.278
+
+[[pilot.setpoint]]
+t = 69.800
+position = [-11.234, -4.219, 5.000]
+yaw = -1.212
+
+[[pilot.setpoint]]
+t = 69.900
+position = [-10.928, -4.958, 5.000]
+yaw = -1.145
+
+[[pilot.setpoint]]
+t = 70.000
+position = [-10.573, -5.675, 5.000]
+yaw = -1.078
+
+[[pilot.setpoint]]
+t = 70.100
+position = [-10.172, -6.367, 5.000]
+yaw = -1.012
+
+[[pilot.setpoint]]
+t = 70.200
+position = [-9.725, -7.031, 5.000]
+yaw = -0.945
+
+[[pilot.setpoint]]
+t = 70.300
+position = [-9.235, -7.663, 5.000]
+yaw = -0.878
+
+[[pilot.setpoint]]
+t = 70.400
+position = [-8.704, -8.261, 5.000]
+yaw = -0.812
+
+[[pilot.setpoint]]
+t = 70.500
+position = [-8.134, -8.822, 5.000]
+yaw = -0.745
+
+[[pilot.setpoint]]
+t = 70.600
+position = [-7.528, -9.345, 5.000]
+yaw = -0.678
+
+[[pilot.setpoint]]
+t = 70.700
+position = [-6.889, -9.825, 5.000]
+yaw = -0.612
+
+[[pilot.setpoint]]
+t = 70.800
+position = [-6.219, -10.263, 5.000]
+yaw = -0.545
+
+[[pilot.setpoint]]
+t = 70.900
+position = [-5.522, -10.654, 5.000]
+yaw = -0.478
+
+[[pilot.setpoint]]
+t = 71.000
+position = [-4.800, -10.998, 5.000]
+yaw = -0.412
+
+[[pilot.setpoint]]
+t = 71.100
+position = [-4.056, -11.294, 5.000]
+yaw = -0.345
+
+[[pilot.setpoint]]
+t = 71.200
+position = [-3.295, -11.539, 5.000]
+yaw = -0.278
+
+[[pilot.setpoint]]
+t = 71.300
+position = [-2.519, -11.733, 5.000]
+yaw = -0.212
+
+[[pilot.setpoint]]
+t = 71.400
+position = [-1.732, -11.874, 5.000]
+yaw = -0.145
+
+[[pilot.setpoint]]
+t = 71.500
+position = [-0.937, -11.963, 5.000]
+yaw = -0.078
+
+[[pilot.setpoint]]
+t = 71.600
+position = [-0.138, -11.999, 5.000]
+yaw = -0.012
+
+[[pilot.setpoint]]
+t = 71.700
+position = [0.662, -11.982, 5.000]
+yaw = 0.055
+
+[[pilot.setpoint]]
+t = 71.800
+position = [1.458, -11.911, 5.000]
+yaw = 0.122
+
+[[pilot.setpoint]]
+t = 71.900
+position = [2.249, -11.787, 5.000]
+yaw = 0.188
+
+[[pilot.setpoint]]
+t = 72.000
+position = [3.029, -11.611, 5.000]
+yaw = 0.255
+
+[[pilot.setpoint]]
+t = 72.100
+position = [3.796, -11.384, 5.000]
+yaw = 0.322
+
+[[pilot.setpoint]]
+t = 72.200
+position = [4.546, -11.106, 5.000]
+yaw = 0.388
+
+[[pilot.setpoint]]
+t = 72.300
+position = [5.275, -10.778, 5.000]
+yaw = 0.455
+
+[[pilot.setpoint]]
+t = 72.400
+position = [5.982, -10.403, 5.000]
+yaw = 0.522
+
+[[pilot.setpoint]]
+t = 72.500
+position = [6.661, -9.981, 5.000]
+yaw = 0.588
+
+[[pilot.setpoint]]
+t = 72.600
+position = [7.311, -9.515, 5.000]
+yaw = 0.655
+
+[[pilot.setpoint]]
+t = 72.700
+position = [7.929, -9.007, 5.000]
+yaw = 0.722
+
+[[pilot.setpoint]]
+t = 72.800
+position = [8.512, -8.459, 5.000]
+yaw = 0.788
+
+[[pilot.setpoint]]
+t = 72.900
+position = [9.056, -7.873, 5.000]
+yaw = 0.855
+
+[[pilot.setpoint]]
+t = 73.000
+position = [9.561, -7.252, 5.000]
+yaw = 0.922
+
+[[pilot.setpoint]]
+t = 73.100
+position = [10.022, -6.599, 5.000]
+yaw = 0.988
+
+[[pilot.setpoint]]
+t = 73.200
+position = [10.440, -5.917, 5.000]
+yaw = 1.055
+
+[[pilot.setpoint]]
+t = 73.300
+position = [10.811, -5.208, 5.000]
+yaw = 1.122
+
+[[pilot.setpoint]]
+t = 73.400
+position = [11.134, -4.477, 5.000]
+yaw = 1.188
+
+[[pilot.setpoint]]
+t = 73.500
+position = [11.407, -3.725, 5.000]
+yaw = 1.255
+
+[[pilot.setpoint]]
+t = 73.600
+position = [11.630, -2.957, 5.000]
+yaw = 1.322
+
+[[pilot.setpoint]]
+t = 73.700
+position = [11.801, -2.175, 5.000]
+yaw = 1.388
+
+[[pilot.setpoint]]
+t = 73.800
+position = [11.920, -1.384, 5.000]
+yaw = 1.455
+
+[[pilot.setpoint]]
+t = 73.900
+position = [11.986, -0.587, 5.000]
+yaw = 1.522
+
+[[pilot.setpoint]]
+t = 74.000
+position = [11.998, 0.212, 5.000]
+yaw = 1.588
+
+[[pilot.setpoint]]
+t = 74.100
+position = [11.957, 1.011, 5.000]
+yaw = 1.655
+
+[[pilot.setpoint]]
+t = 74.200
+position = [11.863, 1.806, 5.000]
+yaw = 1.722
+
+[[pilot.setpoint]]
+t = 74.300
+position = [11.717, 2.592, 5.000]
+yaw = 1.788
+
+[[pilot.setpoint]]
+t = 74.400
+position = [11.518, 3.367, 5.000]
+yaw = 1.855
+
+[[pilot.setpoint]]
+t = 74.500
+position = [11.268, 4.126, 5.000]
+yaw = 1.922
+
+[[pilot.setpoint]]
+t = 74.600
+position = [10.968, 4.868, 5.000]
+yaw = 1.988
+
+[[pilot.setpoint]]
+t = 74.700
+position = [10.620, 5.588, 5.000]
+yaw = 2.055
+
+[[pilot.setpoint]]
+t = 74.800
+position = [10.224, 6.283, 5.000]
+yaw = 2.122
+
+[[pilot.setpoint]]
+t = 74.900
+position = [9.783, 6.950, 5.000]
+yaw = 2.188
+
+[[pilot.setpoint]]
+t = 75.000
+position = [9.298, 7.586, 5.000]
+yaw = 2.255
+
+[[pilot.setpoint]]
+t = 75.100
+position = [8.772, 8.189, 5.000]
+yaw = 2.322
+
+[[pilot.setpoint]]
+t = 75.200
+position = [8.207, 8.755, 5.000]
+yaw = 2.388
+
+[[pilot.setpoint]]
+t = 75.300
+position = [7.605, 9.282, 5.000]
+yaw = 2.455
+
+[[pilot.setpoint]]
+t = 75.400
+position = [6.970, 9.768, 5.000]
+yaw = 2.522
+
+[[pilot.setpoint]]
+t = 75.500
+position = [6.304, 10.211, 5.000]
+yaw = 2.588
+
+[[pilot.setpoint]]
+t = 75.600
+position = [5.610, 10.608, 5.000]
+yaw = 2.655
+
+[[pilot.setpoint]]
+t = 75.700
+position = [4.890, 10.958, 5.000]
+yaw = 2.722
+
+[[pilot.setpoint]]
+t = 75.800
+position = [4.150, 11.260, 5.000]
+yaw = 2.788
+
+[[pilot.setpoint]]
+t = 75.900
+position = [3.390, 11.511, 5.000]
+yaw = 2.855
+
+[[pilot.setpoint]]
+t = 76.000
+position = [2.616, 11.711, 5.000]
+yaw = 2.922
+
+[[pilot.setpoint]]
+t = 76.100
+position = [1.830, 11.860, 5.000]
+yaw = 2.988
+
+[[pilot.setpoint]]
+t = 76.200
+position = [1.036, 11.955, 5.000]
+yaw = 3.055
+
+[[pilot.setpoint]]
+t = 76.300
+position = [0.237, 11.998, 5.000]
+yaw = 3.122
+
+[[pilot.setpoint]]
+t = 76.400
+position = [-0.563, 11.987, 5.000]
+yaw = -3.095
+
+[[pilot.setpoint]]
+t = 76.500
+position = [-1.360, 11.923, 5.000]
+yaw = -3.028
+
+[[pilot.setpoint]]
+t = 76.600
+position = [-2.151, 11.806, 5.000]
+yaw = -2.961
+
+[[pilot.setpoint]]
+t = 76.700
+position = [-2.933, 11.636, 5.000]
+yaw = -2.895
+
+[[pilot.setpoint]]
+t = 76.800
+position = [-3.702, 11.415, 5.000]
+yaw = -2.828
+
+[[pilot.setpoint]]
+t = 76.900
+position = [-4.454, 11.143, 5.000]
+yaw = -2.761
+
+[[pilot.setpoint]]
+t = 77.000
+position = [-5.186, 10.821, 5.000]
+yaw = -2.695
+
+[[pilot.setpoint]]
+t = 77.100
+position = [-5.896, 10.452, 5.000]
+yaw = -2.628
+
+[[pilot.setpoint]]
+t = 77.200
+position = [-6.579, 10.036, 5.000]
+yaw = -2.561
+
+[[pilot.setpoint]]
+t = 77.300
+position = [-7.233, 9.575, 5.000]
+yaw = -2.495
+
+[[pilot.setpoint]]
+t = 77.400
+position = [-7.854, 9.072, 5.000]
+yaw = -2.428
+
+[[pilot.setpoint]]
+t = 77.500
+position = [-8.441, 8.529, 5.000]
+yaw = -2.361
+
+[[pilot.setpoint]]
+t = 77.600
+position = [-8.991, 7.948, 5.000]
+yaw = -2.295
+
+[[pilot.setpoint]]
+t = 77.700
+position = [-9.500, 7.331, 5.000]
+yaw = -2.228
+
+[[pilot.setpoint]]
+t = 77.800
+position = [-9.968, 6.682, 5.000]
+yaw = -2.161
+
+[[pilot.setpoint]]
+t = 77.900
+position = [-10.391, 6.003, 5.000]
+yaw = -2.095
+
+[[pilot.setpoint]]
+t = 78.000
+position = [-10.767, 5.297, 5.000]
+yaw = -2.028
+

@@ -417,6 +417,23 @@ pub enum EventKind {
     /// An operator acknowledged the parameter fault; the store must now be
     /// rewritten from the values in use (`Status::params_unsaved`).
     ParamFaultAcked,
+    /// The heading check found the filter's heading wrong and the estimator
+    /// corrected it. `angle_mrad` is the yaw change applied (rad x 1000,
+    /// rounded; the heading was wrong by the opposite angle), `count` the
+    /// corrections made in this flight so far, this one included.
+    HeadingCorrected {
+        angle_mrad: i16,
+        count: u8,
+    },
+    /// The heading check found the heading wrong again with the correction
+    /// budget used up (`EKF_HDG_NMAX`, or zero): the estimator declared the
+    /// heading untrustworthy until disarm, so velocity and position are not
+    /// valid and `ESTIMATOR_UNHEALTHY` follows.
+    HeadingContained,
+    /// The filter snapped to GPS after continuous rejection of it and rejected
+    /// it again within 3 s, in the air: what a heading the GPS no longer
+    /// agrees with does (log only; nothing acts on it).
+    GpsSnapRepeated,
 }
 
 /// An event with the tick time it happened at.

@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name = "wrong-heading-position"
+about = "Rc-loss-position with a compass a quarter turn off (EKF_MAG_DECL 1.57): the heading guard corrects the heading while the pilot flies out, the radio is lost, and the vehicle holds, returns and lands near home."
+airframe = "quad-x-5in"
+duration_s = 80.0
+
+[params]
+EKF_MAG_DECL = 1.57
+
+[sim]
+sensors = "realistic"
+estimator = "ekf"
+
+[sim.links]
+gcs = false
+brain = true
+rc_failsafe_delay_us = 1000000
+
+[wind]
+kind = "random"
+steady_speed_mps = [0.0, 2.0]
+sigma_h_mps = [0.1, 0.4]
+sigma_v_ratio = 0.5
+tau_s = 2.0
+
+[[fault]]
+kind = "rc-loss"
+start_s = 25.0
+
+[pilot]
+arm_at_s = 3.0
+
+[[pilot.mode]]
+t = 0.0
+switch = "position"
+
+[[pilot.sticks]]
+t = 0.0
+roll = 0.0
+pitch = 0.0
+yaw = 0.0
+throttle = 0.0
+
+[[pilot.sticks]]
+t = 3.5
+roll = 0.0
+pitch = 0.0
+yaw = 0.0
+throttle = 1.0
+
+[[pilot.sticks]]
+t = 5.2
+roll = 0.0
+pitch = 0.0
+yaw = 0.0
+throttle = 0.5
+
+[[pilot.sticks]]
+t = 8.0
+roll = 0.0
+pitch = 0.6
+yaw = 0.0
+throttle = 0.5
+
+[[pilot.sticks]]
+t = 13.0
+roll = 0.0
+pitch = 0.0
+yaw = 0.0
+throttle = 0.5
+
+[[pilot.setpoint]]
+t = 0.0
+position = [0.0, 0.0, 0.0]
+yaw = 0.0
+
+# The limits are measured: this file flown on all 10 runs and both profiles
+# (20 flights) once, by the builder, with the release binary at the head of
+# feat/heading-guard. Every one of those flights was corrected once
+# (HeadingCorrected, 6.8 to 8.4 s) and none was contained; [expect] cannot say
+# that. The test `a_wrong_compass_in_the_standard_scenario_is_corrected_once`
+# in crates/oxide-sim/tests/heading_check.rs says it, but flies run 0 on each
+# profile only: the other runs rest on [expect] and the pinned hashes. After the correction the
+# vehicle is up to 21 m from home and tilts up to 40.3 deg, so the limits
+# below are not rc-loss-position's.
+[expect]
+nav_contains = ["position", "hold", "rtl"]
+reasons = ["RC_LOST"]
+# A containment would raise this and land the vehicle: never in these 20.
+reasons_never = ["ESTIMATOR_UNHEALTHY"]
+# Touchdown at 49.9 to 56.2 s in the 20 flights: margin 18.8 s.
+by_s = 75.0
+# Measured largest 0.72 m/s: margin 0.78 m/s.
+max_touchdown_mps = 1.5
+# Measured largest 40.3 deg (rc-loss-position keeps 40): margin 4.7 deg.
+max_tilt_deg = 45.0
+# Measured smallest of the highest points 10.11 m: margin 6.1 m.
+min_height_m = 4.0
+# Measured largest 21.03 m: margin 9 m.
+max_distance_from_home_m = 30.0
+
+[expect.ending]
+kind = "landed"
+# Measured largest 0.32 m from home (0.26 m on H743): margin 1.68 m.
+within_m_of_home = 2.0
+
+[run]
+seeds = 10
+profiles = ["f405", "h743"]

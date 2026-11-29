@@ -87,10 +87,11 @@ pub const MOTORS_OFF_NAMES: [&str; 2] = ["motor-loss", "imu-loss"];
 pub const NOT_SCORED_NAMES: [&str; 2] = ["kill-in-rtl", "hover-step"];
 
 /// Files of `scenarios/` the gate does not fly: they test our core alone
-/// (a heading step must not switch the motors off; ArduCopter is not
-/// compared on it), so the record of ADR-0007 lists them nowhere and the plan
-/// leaves them out instead of refusing them.
-pub const NOT_FOR_THE_GATE: [&str; 1] = ["yaw-step-large"];
+/// (a heading step must not switch the motors off; a compass a quarter turn
+/// off must be corrected by our heading guard, which ArduCopter does not
+/// have: ArduCopter is not compared on either), so the record of ADR-0007
+/// lists them nowhere and the plan leaves them out instead of refusing them.
+pub const NOT_FOR_THE_GATE: [&str; 2] = ["wrong-heading-position", "yaw-step-large"];
 
 /// Flown twice, with ArduCopter only: the scenario and how many indices
 /// from 0 (ADR-0007 section 7: ten flights).
@@ -221,6 +222,10 @@ fn kind_name(kind: &FaultKind) -> &'static str {
         FaultKind::GcsLoss => "gcs-loss",
         FaultKind::BrainCrash => "brain-crash",
         FaultKind::BrainHang => "brain-hang",
+        FaultKind::MagRotate { .. } => "mag-rotate",
+        FaultKind::GpsVelOffset { .. } => "gps-vel-offset",
+        FaultKind::GpsVelNoise { .. } => "gps-vel-noise",
+        FaultKind::GpsTimeOffset { .. } => "gps-time-offset",
     }
 }
 

@@ -127,6 +127,9 @@ rc-loss-position h743-full 0 d7fe692090e72b1c
 setpoint-gap f405-lean 0 bf42ee617786d5cb
 setpoint-gap f405-lean 1 66bdf57f51d363cd
 setpoint-gap h743-full 0 9bfbc3f45650a5c2
+wrong-heading-position f405-lean 0 b9cc8b4c5cd78eea
+wrong-heading-position f405-lean 1 dc121ab57e36ba27
+wrong-heading-position h743-full 0 e6ecf4941c9c94e1
 yaw-step-large f405-lean 0 fb3e470d66a2ade0
 yaw-step-large f405-lean 1 cec99df3807d792d
 yaw-step-large h743-full 0 30341d1c1dc17dda
